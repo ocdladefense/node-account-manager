@@ -78,7 +78,7 @@ function buildQuery(name, cookies, eventId, productIds) {
     }
     else if (name == "events")
     {
-        return "SELECT Id, Name, Start_Date__c, Description__c FROM Event__c WHERE Is_Active__c = True AND Registration_Enabled__c = TrueAND Start_Date__c >= TODAY ORDER BY Start_Date__c ASC LIMIT 5";
+        return "SELECT Id, Name, Start_Date__c, Description__c FROM Event__c WHERE Is_Active__c = True AND Registration_Enabled__c = True AND Start_Date__c >= TODAY ORDER BY Start_Date__c ASC LIMIT 5";
     }
     else if (name == "subs")
     {
