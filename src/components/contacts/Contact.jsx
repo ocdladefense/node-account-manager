@@ -101,9 +101,10 @@ export default function Contact() {
 
                     {/* Membership: Status & Expiration*/}
                     <Section cols={2}>
-                        <Info label="Membership Status:" value={contact.Ocdla_Member_Status__c} />
-                        <DateDisplay label="Membership Expiration:" value={contact.Ocdla_Membership_Expiration_Date__c} type="Date" />
-                        <Info label="Organization:" value={contact.Ocdla_Organization__c} />
+                        <Info label="Membership Status" value={contact.Ocdla_Member_Status__c} />
+                        <DateDisplay label="Membership Expiration" value={contact.Ocdla_Membership_Expiration_Date__c} type="Date" />
+                        <Info label="Organization" value={contact.Ocdla_Organization__c} />
+                        <CheckboxStatus label="Expert Witness" value={contact.Ocdla_Is_Expert_Witness__c} />
                     </Section>
 
 
@@ -115,6 +116,7 @@ export default function Contact() {
                         <Phone label="Phone" value={contact.Phone} privacy={false} />
                         <Phone label="Cell" value={contact.Ocdla_Cell_Phone__c} privacy={true} />
                         <Phone label="Fax" value={contact.Fax} privacy={false} />
+                        <Website label="OCDLA Website" value={contact.Ocdla_Website__c} />
                     </Section>
 
 
@@ -128,32 +130,30 @@ export default function Contact() {
 
 
 
-                    {/* OCDLA Phone / Website */}
-                    <Section cols={2}>
-                        <Website label="OCDLA Website" value={contact.Ocdla_Website__c} />
-                    </Section>
+
 
 
 
                     {/* Mailing Address */}
-                    <fieldset className="section section-grid-4">
-                        <legend className="text-lg font-semibold">Mailing Address</legend>
-                        <Section cols={4}>
-                            <Info label="Street" value={contact.MailingAddress?.street} />
-                            <Info label="City" value={contact.MailingAddress?.city} />
-                            <Info label="State" value={contact.MailingAddress?.state} />
-                            <Info label="Zip" value={contact.MailingAddress?.postalCode} />
-                        </Section>
-                    </fieldset>
-
+                    <Section cols={4}>
+                        <Info label="Street" value={contact.MailingAddress?.street} />
+                        <Info label="City" value={contact.MailingAddress?.city} />
+                        <Info label="State" value={contact.MailingAddress?.state} />
+                        <Info label="Zip" value={contact.MailingAddress?.postalCode} />
+                    </Section>
 
 
                     {/* Legislative Advocacy Opt In*/}
-                    <Section cols={2}>
-                        <CheckboxStatus label="Legislative Advocacy Opt in:" value={contact.LegislativeAdvocacyOptIn__c} />
-                        <CheckboxStatus label="Expert Witness Status:" value={contact.Ocdla_Is_Expert_Witness__c} />
+                    <Section cols={1} label="Legislative Advocacy">
+                        <p>Click the checkbox, below, if you do not wish to receive legislative advocacy communications specific to your legislative districts.</p>
+                        <CheckboxStatus label="Opt Out" value={contact.LegislativeAdvocacyOptIn__c} />
                     </Section>
 
+
+                    <Section label="OCDLA Home Address Disclaimer">
+                        <p>The home address fields are provided for your convenience in order to lookup your legislative districts. OCDLA will not store this information and will never send you communications at your home address. Note: information you previously provided to OCDLA may be displayed for informational purposes and will be removed upon save. There may be a delay of several minutes before your legislative districts are updated on this page.</p>
+                        <ButtonSmall label="Legislative Districts Lookup" />
+                    </Section>
 
 
                     {contact?.Ocdla_Is_Expert_Witness__c && (

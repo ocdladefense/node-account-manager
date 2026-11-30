@@ -1,5 +1,5 @@
 import DateDisplay from "./DateDisplay.jsx";
-import Button from "./Button.jsx";
+import { ButtonSmall } from "./Button.jsx";
 
 export default function EventCard({ event, registerHandler }) {
 
@@ -30,9 +30,9 @@ export default function EventCard({ event, registerHandler }) {
                     <p>{shortDescription}</p>
                 )}
 
-                <div className="justify-end card-actions">
+                <div className=" card-actions">
 
-                    <Button
+                    <ButtonSmall
                         label="Register"
                         buttonType="button"
                         action={() => registerHandler({ Id: event.Id, Name: event.Name }, "event")}
