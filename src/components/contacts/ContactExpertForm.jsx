@@ -10,12 +10,14 @@ import DateInput from "../ui/form/DateInput.jsx";
 //import DateTimeInput from "../ui/form/DateTimeInput.jsx";
 import Button from "../ui/Button.jsx";
 import Actions from "../ui/Actions.jsx";
+import { useToast, NewToast } from "../ui/notifications/ToastService.jsx";
 
 export default function ContactExpertForm() {
     const { client, metadata } = useOutletContext();
     const navigate = useNavigate();
     const { contactId } = useParams();
     const [contact, setContact] = useState(null);
+    const { CreateToast } = useToast();
 
     let expertPrimary = metadata.fetchPicklistValues('Ocdla_Expert_Witness_Primary__c');
     let expertTravel = metadata.fetchPicklistValues('Ocdla_Expert_Travel_Availability__c');
@@ -53,8 +55,7 @@ export default function ContactExpertForm() {
         const nullDetect = value =>
             value === "" ? null : value;
 
-        contactRecord.Ocdla_Expert_Witness_Last_Updated__c =
-            nullDetect(contactRecord.Ocdla_Expert_Witness_Last_Updated__c);
+
         contactRecord.Ocdla_Expert_Unavailability_Start_Date__c =
             nullDetect(contactRecord.Ocdla_Expert_Unavailability_Start_Date__c);
         contactRecord.Ocdla_Expert_Unavailability_End_Date__c =
@@ -67,9 +68,9 @@ export default function ContactExpertForm() {
 
         contactRecord.Include_in_Expert_Witness_Directory__c =
             formData.get("Include_in_Expert_Witness_Directory__c") === "on";
-        contactRecord.ExpertWitnessUpdateEmailSent__c =
-            formData.get("ExpertWitnessUpdateEmailSent__c") === "on";
+
         contactRecord.Id = contact.Id;
+
         contactRecord.Ocdla_Is_State_Expert__c =
             formData.get("Ocdla_Is_State_Expert__c") === "on";
 
@@ -83,6 +84,7 @@ export default function ContactExpertForm() {
             return;
         }
         // Navigate back to contact detail page on success
+        CreateToast(NewToast("Expert Witness Info updated successfully."));
         navigate(`/contact/${contactId}`);
     };
 
@@ -103,69 +105,62 @@ export default function ContactExpertForm() {
     return (
         <div>
             {contact && (
-                <div className="container mx-auto p-6 mt-20">
-                    <form onSubmit={handleSubmit} className="max-w-2xl">
-                        {contact?.Ocdla_Is_Expert_Witness__c && (
-                            <div className="container mx-auto p-6 mt-20">
-                                <h1 className="text-2xl font-bold mb-6">Expert Witness Form</h1>
-                                <Actions foobar={normalActions} />
-                                {/* Expert Witness Info */}
-                                <fieldset className="border rounded p-4 mb-6">
-                                    <legend className="text-lg font-semibold">Expert Witness Status</legend>
-                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                        <CheckBox label="State Witness" name="Ocdla_Is_State_Expert__c" defaultValue={contact.Ocdla_Is_State_Expert__c} />
-                                        <CheckBox label="Included in Expert Witness Directory" name="Include_in_Expert_Witness_Directory__c" defaultValue={contact.Include_in_Expert_Witness_Directory__c} />
-                                        <CheckBox label="Update Email Sent" name="ExpertWitnessUpdateEmailSent__c" defaultValue={contact.ExpertWitnessUpdateEmailSent__c} />
-                                    </div>
-                                    <div>
 
-                                    </div>
-                                    <div>
+                <form onSubmit={handleSubmit} className="max-w-2xl">
+                    {contact?.Ocdla_Is_Expert_Witness__c && (
+                        <>
+                            <h1 className="text-2xl font-bold mb-6">Expert Witness Information</h1>
+                            <Actions foobar={normalActions} />
+                            {/* Expert Witness Info */}
+                            <fieldset className="border rounded p-4 mb-6">
+                                <legend className="text-lg font-semibold">Expert Witness Status</legend>
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <CheckBox label="State Witness" name="Ocdla_Is_State_Expert__c" defaultValue={contact.Ocdla_Is_State_Expert__c} />
+                                    <CheckBox label="Included in Expert Witness Directory" name="Include_in_Expert_Witness_Directory__c" defaultValue={contact.Include_in_Expert_Witness_Directory__c} />
+                                </div>
+                                <div>
 
-                                    </div>
-                                    <div>
-                                        <DateInput label="Update Date Sent" name="ExpertWitnessUpdateDateSent__c" defaultValue={contact.ExpertWitnessUpdateDateSent__c} fieldType="datetime-local" />
-                                    </div>
-                                    <div>
-                                        <DateInput label="Last Updated" name="Ocdla_Expert_Witness_Last_Updated__c" defaultValue={contact.Ocdla_Expert_Witness_Last_Updated__c} fieldType="date" />
-                                    </div>
-                                </fieldset>
-                                <fieldset className="border rounded p-4 mb-6">
-                                    <legend className="text-lg font-semibold">Expert Witness Info</legend>
-                                    <div>
-                                        <PickList defaultValue={contact.Ocdla_Expert_Witness_Primary__c} metadata={metadata.getField("Ocdla_Expert_Witness_Primary__c")} />
-                                    </div>
-                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                        <TextInput label="Other Areas" apiName="Ocdla_Expert_Witness_Other_Areas__c" currentValue={contact.Ocdla_Expert_Witness_Other_Areas__c} />
-                                        <TextInput label="Minimum Hours" apiName="Ocdla_Expert_Minimum_Hours__c" currentValue={contact.Ocdla_Expert_Minimum_Hours__c} />
-                                        <TextInput label="Hourly Rate" apiName="Ocdla_Expert_Hourly_Rate__c" currentValue={contact.Ocdla_Expert_Hourly_Rate__c} />
-                                    </div>
-                                    <div>
-                                        <TextInput label="Comments" apiName="Ocdla_Expert_Comments__c" currentValue={contact.Ocdla_Expert_Comments__c} />
-                                    </div>
-                                </fieldset>
-                                <fieldset className="border rounded p-4 mb-6">
-                                    <legend className="text-lg font-semibold">Availability</legend>
-                                    <div className="grid grid-cols-2 gap-4">
-                                        <div>
-                                            <PickList defaultValue={contact.Ocdla_Expert_Travel_Availability__c} metadata={metadata.getField("Ocdla_Expert_Travel_Availability__c")} />
-                                        </div>
-                                    </div>
-                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                        <DateInput label="Unavailabilty Start Date" name="Ocdla_Expert_Unavailability_Start_Date__c" defaultValue={contact.Ocdla_Expert_Unavailability_Start_Date__c} fieldType="date" />
-                                        <DateInput label="Unavailabilty End Date" name="Ocdla_Expert_Unavailability_End_Date__c" defaultValue={contact.Ocdla_Expert_Unavailability_End_Date__c} fieldType="date" />
-                                    </div>
-                                </fieldset>
+                                </div>
+                                <div>
 
-                            </div>
-                        )}
-                        {/* Buttons */}
-                        <div className="flex">
-                            <Button label="Save Changes" buttonType="submit" />
-                            <Button action={handleCancel} label="Cancel" />
-                        </div>
-                    </form >
-                </div >
+                                </div>
+                            </fieldset>
+                            <fieldset className="border rounded p-4 mb-6">
+                                <legend className="text-lg font-semibold">Expert Witness Info</legend>
+                                <div>
+                                    <PickList defaultValue={contact.Ocdla_Expert_Witness_Primary__c} metadata={metadata.getField("Ocdla_Expert_Witness_Primary__c")} />
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <TextInput label="Other Areas" apiName="Ocdla_Expert_Witness_Other_Areas__c" currentValue={contact.Ocdla_Expert_Witness_Other_Areas__c} />
+                                    <TextInput label="Minimum Hours" apiName="Ocdla_Expert_Minimum_Hours__c" currentValue={contact.Ocdla_Expert_Minimum_Hours__c} />
+                                    <TextInput label="Hourly Rate" apiName="Ocdla_Expert_Hourly_Rate__c" currentValue={contact.Ocdla_Expert_Hourly_Rate__c} />
+                                </div>
+                                <div>
+                                    <TextInput label="Comments" apiName="Ocdla_Expert_Comments__c" currentValue={contact.Ocdla_Expert_Comments__c} />
+                                </div>
+                            </fieldset>
+                            <fieldset className="border rounded p-4 mb-6">
+                                <legend className="text-lg font-semibold">Availability</legend>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <PickList defaultValue={contact.Ocdla_Expert_Travel_Availability__c} metadata={metadata.getField("Ocdla_Expert_Travel_Availability__c")} />
+                                    </div>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <DateInput label="Unavailabilty Start Date" name="Ocdla_Expert_Unavailability_Start_Date__c" defaultValue={contact.Ocdla_Expert_Unavailability_Start_Date__c} fieldType="date" />
+                                    <DateInput label="Unavailabilty End Date" name="Ocdla_Expert_Unavailability_End_Date__c" defaultValue={contact.Ocdla_Expert_Unavailability_End_Date__c} fieldType="date" />
+                                </div>
+                            </fieldset>
+
+                        </>
+                    )}
+                    {/* Buttons */}
+                    <div className="flex">
+                        <Button label="Save Changes" buttonType="submit" />
+                        <Button action={handleCancel} label="Cancel" />
+                    </div>
+                </form >
+
             )}
         </div >
     );

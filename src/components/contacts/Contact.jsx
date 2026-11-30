@@ -95,7 +95,7 @@ export default function Contact() {
                     />
 
                     {contact?.Ocdla_Is_Expert_Witness__c && (
-                        <Actions buttons={conditionalActions} />
+                        <ButtonSmall action={handleEditExpert} label="Expert Witness Info" />
                     )}
 
 
@@ -150,11 +150,12 @@ export default function Contact() {
                     </Section>
 
 
+                    {/* OCDLA Home Address Disclaimer 
                     <Section label="OCDLA Home Address Disclaimer">
                         <p>The home address fields are provided for your convenience in order to lookup your legislative districts. OCDLA will not store this information and will never send you communications at your home address. Note: information you previously provided to OCDLA may be displayed for informational purposes and will be removed upon save. There may be a delay of several minutes before your legislative districts are updated on this page.</p>
                         <ButtonSmall label="Legislative Districts Lookup" />
                     </Section>
-
+*/}
 
                     {contact?.Ocdla_Is_Expert_Witness__c && (
 
@@ -194,7 +195,7 @@ export default function Contact() {
                             </fieldset>
 
                             {/* Button */}
-                            <Button action={handleEditExpert} label="Edit Expert Witness" />
+                            <ButtonSmall action={handleEditExpert} label="Expert Witness Info" />
                         </div>
                     )}
 

@@ -7,14 +7,16 @@ import PickList from "../ui/form/PickList.jsx";
 import TextInput from "../ui/form/TextInput.jsx";
 import CheckBox from "../ui/form/CheckBox.jsx";
 import Button from "../ui/Button.jsx";
-import Actions from "../ui/Actions.jsx";
-import { FileUpload, uploadFileToServer } from "../ui/form/FileUpload.jsx";
+// import Actions from "../ui/Actions.jsx";
+// import { FileUpload, uploadFileToServer } from "../ui/form/FileUpload.jsx";
+import { useToast, NewToast } from "../ui/notifications/ToastService.jsx";
 
 export default function ContactForm() {
     const { client, metadata } = useOutletContext();
     const navigate = useNavigate();
     const { contactId } = useParams();
     const [contact, setContact] = useState(null);
+    const { CreateToast } = useToast();
 
 
     const US_COUNTRY_CODE_ID = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAA";
@@ -56,9 +58,6 @@ export default function ContactForm() {
             }
         }
 
-
-
-
     }
 
     const handleSubmit = async (e) => {
@@ -98,8 +97,7 @@ export default function ContactForm() {
 
         contactRecord.Include_in_Expert_Witness_Directory__c =
             formData.get("Include_in_Expert_Witness_Directory__c") === "on";
-        contactRecord.ExpertWitnessUpdateEmailSent__c =
-            formData.get("ExpertWitnessUpdateEmailSent__c") === "on";
+
         contactRecord.Id = contact.Id;
 
         const response = await client.update('Contact', contactRecord);
@@ -110,9 +108,12 @@ export default function ContactForm() {
 
             return;
         }
-        return;
+
+
 
         navigate(`/contact/${contactId}`);
+
+        CreateToast(NewToast("Profile updated successfully."));
     };
 
     const handleCancel = () => {
