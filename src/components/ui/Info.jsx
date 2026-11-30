@@ -1,27 +1,14 @@
 
 export default function Info({ label, value }) {
-    if (value != null) {
-        return (
-            <div>
-                <div className="gap-1 rounded bg-blue-50">
-                    <label class="text-xl block text-sm font-semibold mb-2">{label}</label>
-                    <p className="text-xl">{value}</p>
-                </div>
+
+    return (
+        <div>
+            <div className="form-field gap-1 rounded">
+                <label class=" block text-sm font-semibold mb-2">{label}</label>
+                <p className="text-xl">{value}</p>
             </div>
-        );
-
-    }
-    else
-        return (
-            <div>
-                <div className="gap-1 rounded bg-blue-50">
-                    <label class="text-xl block text-sm font-semibold mb-2">{label}</label>
-                    <p className="text-xl">Empty</p>
-                </div>
-            </div>
-        );
-
-
+        </div>
+    );
 
 
 

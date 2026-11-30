@@ -31,10 +31,6 @@ function maskEmail(email) {
     let joinedProvider = `${MaskedProvider}.${TLD}`;
 
 
-
-
-
-
     return `${maskedUser}@${joinedProvider}`;
 
 }
@@ -45,27 +41,18 @@ export default function Email({ label, value, privacy }) {
         if (!text) return;
         await navigator.clipboard.writeText(text);
     };
-    if (value == null) {
-        return (
-            <div>
-                <div className="gap-1 rounded bg-blue-50">
-                    <label class="text-xl block text-sm font-semibold mb-2">{label}</label>
-                    <p className="text-xl">Empty</p>
-                </div>
-            </div>
-        );
-    }
+
 
     const displayValue = privacy ? maskEmail(value) : value;
 
     return (
-        <div className="gap-1 rounded bg-blue-50">
-            <label className="text-xl block font-semibold mb-2">
+        <div className="form-field gap-1 rounded">
+            <label className="text-sm block font-semibold mb-2">
                 {label}
             </label>
 
             <p
-                className={`text-xl ${!privacy ? "cursor-pointer" : ""}`}
+                className={`text-sm ${!privacy ? "cursor-pointer" : ""}`}
                 onClick={!privacy ? () => handleClick(value) : undefined}
             >
                 {displayValue}

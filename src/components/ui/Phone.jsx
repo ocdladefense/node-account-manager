@@ -7,7 +7,8 @@ export function formatPhoneNumber(phoneNumber) {
 
     const digits = phoneNumber.replace(/\D/g, "");
 
-    if (digits.length !== 10) {
+    if (digits.length !== 10)
+    {
         return phoneNumber;
     }
 
@@ -26,38 +27,30 @@ export default function Phone({ label, value, privacy }) {
     };
 
 
-    if (formattedValue != null) {
-        if (privacy) {
+    if (privacy)
+    {
 
-            let cutValue = unmaskAtIndex(formattedValue, 4)
-            return (
-                <div>
-                    <div className="gap-1 rounded bg-blue-50">
-                        <label className="text-xl block text-sm font-semibold mb-2">{label}</label>
-                        <p className="text-xl">{cutValue}</p>
-                    </div>
-                </div>
-            );
-        }
+        let cutValue = unmaskAtIndex(formattedValue, 4)
         return (
             <div>
-                <div className="gap-1 rounded bg-blue-50">
+                <div className="form-field gap-1 rounded">
                     <label className="text-xl block text-sm font-semibold mb-2">{label}</label>
-                    <p className="text-xl" onClick={() => handleClick(value)}>{formattedValue}</p>
+                    <p className="text-xl">{cutValue}</p>
                 </div>
             </div>
         );
-
     }
-    else
-        return (
-            <div>
-                <div className="mb-6 p-4 gap-1 rounded bg-blue-50">
-                    <label className="text-xl block text-sm font-semibold mb-2">{label}</label>
-                    <p className="text-xl">-</p>
-                </div>
+    return (
+        <div>
+            <div className="form-field gap-1 rounded ">
+                <label className="text-xl block text-sm font-semibold mb-2">{label}</label>
+                <p className="text-xl" onClick={() => handleClick(value)}>{formattedValue}</p>
             </div>
-        );
+        </div>
+    );
+
+
+
 
 
 }

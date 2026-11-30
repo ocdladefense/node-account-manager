@@ -1,3 +1,4 @@
+import "../../css/form.css";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useOutletContext } from "react-router-dom";
@@ -8,7 +9,7 @@ import Email from "../ui/Email.jsx";
 import CheckboxStatus from "../ui/CheckboxStatus.jsx";
 import Website from "../ui/Website.jsx";
 import DateDisplay from "../ui/DateDisplay.jsx";
-import Button from "../ui/Button.jsx";
+import Button, { ButtonSmall } from "../ui/Button.jsx";
 import Actions from "../ui/Actions.jsx";
 import Section from "../ui/Section.jsx";
 import { getCookie } from "@ocdla/salesforce/CookieUtils.js";
@@ -65,6 +66,8 @@ export default function Contact() {
     const normalActions = {
         "edit": { action: handleEdit, buttonType: "button", label: "Edit Contact" }
     };
+
+
     const conditionalActions = {
         "edit-expert": { action: handleEditExpert, buttonType: "button", label: "Edit Expert Witness" }
     };
@@ -73,58 +76,61 @@ export default function Contact() {
 
     return (
         <div className="container mx-auto px-2 mt-[28px]">
-            <div className="flex justify-between items-center mb-6">
-                <h1 className="text-2xl font-bold">Contact Details</h1>
-            </div>
+
             {loading && <p>Loading...</p>}
             {error && <p className="text-red-500">Error loading contacts</p>}
 
             {contact && (
                 <div className="">
-                    <Actions buttons={normalActions} />
+
+                    <div className="flex justify-between items-center mb-6">
+                        <h1 className="text-2xl font-bold">{contact.Salutation || ''} {contact.Name}</h1>
+                        {contact.Ocdla_Organization__c}
+                    </div>
+
+                    <ButtonSmall
+                        label="Edit"
+                        buttonType="button"
+                        action={handleEdit}
+                    />
+
                     {contact?.Ocdla_Is_Expert_Witness__c && (
                         <Actions buttons={conditionalActions} />
                     )}
 
 
+                    {/* Membership: Status & Expiration*/}
+                    <Section cols={2}>
+                        <Info label="Membership Status:" value={contact.Ocdla_Member_Status__c} />
+                        <DateDisplay label="Membership Expiration:" value={contact.Ocdla_Membership_Expiration_Date__c} type="Date" />
+                        <Info label="Organization:" value={contact.Ocdla_Organization__c} />
+                    </Section>
 
-                    {/* Contact Name  & Saluitation*/}
-                    <div>
-                        <h2 className="text-3xl font-bold mb-4">{contact.Salutation || ''} {contact.Name}</h2>
-                    </div>
 
 
 
                     {/* Contact Information: Phone, Fax, Email */}
                     <Section cols={2}>
-                        <Email label="Email:" value={contact.Email} privacy={false} />
-                        <Phone label="Phone:" value={contact.Phone} privacy={false} />
-                        <Phone label="Fax:" value={contact.Fax} privacy={false} />
+                        <Email label="Email" value={contact.Email} privacy={false} />
+                        <Phone label="Phone" value={contact.Phone} privacy={false} />
+                        <Phone label="Cell" value={contact.Ocdla_Cell_Phone__c} privacy={true} />
+                        <Phone label="Fax" value={contact.Fax} privacy={false} />
                     </Section>
 
 
 
                     {/* Bar Number and License */}
                     <Section cols={2}>
-                        <Info label="Bar Number:" value={contact.Ocdla_Bar_Number__c} />
-                        <Info label="Investigator License Number:" value={contact.Ocdla_Investigator_License_Number__c} />
+                        <Info label="Bar Number" value={contact.Ocdla_Bar_Number__c} />
+                        <Info label="Investigator License Number" value={contact.Ocdla_Investigator_License_Number__c} />
                     </Section>
 
-
-
-                    {/* Organization */}
-                    <Section cols={3}>
-                        <Info label="Organization:" value={contact.Ocdla_Organization__c} />
-                        <Phone label="Work Phone:" value={contact.Phone} privacy={false} />
-                        <Email label="Work Email:" value={contact.Email} privacy={false} />
-                    </Section>
 
 
 
                     {/* OCDLA Phone / Website */}
                     <Section cols={2}>
-                        <Phone label="OCDLA Phone:" value={contact.Ocdla_Cell_Phone__c} privacy={true} />
-                        <Website label="OCDLA Website:" value={contact.Ocdla_Website__c} />
+                        <Website label="OCDLA Website" value={contact.Ocdla_Website__c} />
                     </Section>
 
 
@@ -133,10 +139,10 @@ export default function Contact() {
                     <fieldset className="section section-grid-4">
                         <legend className="text-lg font-semibold">Mailing Address</legend>
                         <Section cols={4}>
-                            <Info label="Street:" value={contact.MailingAddress?.street} />
-                            <Info label="City:" value={contact.MailingAddress?.city} />
-                            <Info label="State:" value={contact.MailingAddress?.state} />
-                            <Info label="Zip:" value={contact.MailingAddress?.postalCode} />
+                            <Info label="Street" value={contact.MailingAddress?.street} />
+                            <Info label="City" value={contact.MailingAddress?.city} />
+                            <Info label="State" value={contact.MailingAddress?.state} />
+                            <Info label="Zip" value={contact.MailingAddress?.postalCode} />
                         </Section>
                     </fieldset>
 
@@ -150,20 +156,12 @@ export default function Contact() {
 
 
 
-                    {/* Membership: Status & Expiration*/}
-                    <Section cols={2}>
-                        <Info label="Membership Status:" value={contact.Ocdla_Member_Status__c} />
-                        <DateDisplay label="Membership Expiration:" value={contact.Ocdla_Membership_Expiration_Date__c} type="Date" />
-                    </Section>
-
-
-
                     {contact?.Ocdla_Is_Expert_Witness__c && (
 
                         <div className="border border-black/25 mb-4 p-4 rounded bg-blue-50 section">
                             <fieldset className=" rounded p-4 mb-4 bg-blue-50">
 
-                                <legend className="text-xl font-semibold">Expert Witness Info</legend>
+                                <legend className="text-xl font-semibold">Expert Witness</legend>
 
                                 <div className="border border-black/25 p-4 rounded grid grid-cols-3 gap-4 mb-2">
                                     <CheckboxStatus label="State Expert:" value={contact.Ocdla_Is_State_Expert__c} />
@@ -201,7 +199,7 @@ export default function Contact() {
                     )}
 
                     {/* Edit Button */}
-                    <Button action={handleEdit} label="Edit Contact" />
+                    <ButtonSmall action={handleEdit} label="Edit" />
                 </div>
             )}
         </div>

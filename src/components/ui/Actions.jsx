@@ -2,7 +2,9 @@ import Button from "./Button.jsx";
 
 export default function Actions({ buttons }) {
     let buttonComponents = [];
-    for (let id in buttons) {
+
+    for (let id in buttons)
+    {
         let button = buttons[id];
         let action = button.action;
         let type = button.buttonType;

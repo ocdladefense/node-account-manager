@@ -83,40 +83,6 @@ export default function Menu() {
                     </li>
 
 
-                    <li>
-                        <a href="/documents" className={`p-2 font-semibold  ${currentPath.match(routePatterns.documents) ? active : ''}`}>
-                            <MdDescription />
-                            Documents
-                        </a>
-                    </li>
-
-
-                    <li>
-                        <a href="/upload" className={`p-2 font-semibold  ${currentPath.match(routePatterns.upload) ? active : ''}`}>
-                            <MdCloudUpload />
-                            Upload
-                        </a>
-                    </li>
-
-
-                    {/* <li>
-                         <a href=`/account/${process.env.SF_ACCOUNT_ID}/payments`"#" className={`p-2 font-semibold  ${currentPath.includes('payments') ? active : ''}`}>
-                            <MdPayment />
-                            Upcoming Payments
-                        </a>
-                    </li>
-                    <li>
-                        <a href=`/account/${process.env.SF_ACCOUNT_ID}/events'`"#" className={`p-2 font-semibold  ${currentPath.includes('events') ? active : ''}`}>
-                            <VscSymbolEvent />
-                            Seminars and Events
-                        </a>
-                    </li>     Restore commented out href links!!!! */}
-                    <li>
-                        <a href="/jobs" className={`p-2 font-semibold  ${currentPath.match(routePatterns.jobs) ? active : ''}`}>
-                            <IoIosHammer />
-                            Jobs
-                        </a>
-                    </li>
                 </ul>
             </div>
         </>

@@ -1,0 +1,11 @@
+
+
+.form-field label {
+  font-size: 0.75rem;      /* 12px */
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;  /* Improves readability on small caps */
+  color: #64748b;          /* Slate gray */
+}
+
+

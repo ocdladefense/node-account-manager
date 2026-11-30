@@ -3,8 +3,8 @@ export default function DateDisplay({
     label,
     value,
     type,
-    textClassName = "text-xl",
-    labelClassName = "text-xl block text-sm font-semibold mb-2",
+    textClassName = "text-sm",
+    labelClassName = " block text-sm font-semibold mb-2",
     month = "long"
 }) {
 
@@ -36,11 +36,12 @@ export default function DateDisplay({
 
 
 
-    if (value == null) {
+    if (value == null)
+    {
         return (
             <div>
-                <div className="gap-1 rounded">
-                    <label className="text-xl block text-sm font-semibold mb-2">{label}</label>
+                <div className="form-field gap-1 rounded">
+                    <label className="text-sm block font-semibold mb-2">{label}</label>
                     <p className={textClassName}>-</p>
                 </div>
             </div>
@@ -52,7 +53,7 @@ export default function DateDisplay({
 
     return (
         <div>
-            <div className="gap-1 rounded">
+            <div className="form-fieldgap-1 rounded">
                 <label className={labelClassName}>{label}</label>
                 <p className={textClassName}>{formattedData}</p>
             </div>

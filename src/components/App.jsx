@@ -4,7 +4,7 @@ import Header from "./layout/Header";
 import Footer from "./layout/Footer";
 import SalesforceRestApi from '@ocdla/salesforce/SalesforceRestApi.js';
 import { getCookie } from '@ocdla/salesforce/CookieUtils.js';
-import Menu from './ui/Menu.jsx';
+import Menu from './navigation/Menu.jsx';
 import ToastProvider from "./ui/notifications/ToastProvider";
 import LoginPrompt from './ui/LoginPrompt.jsx';
 import faviconUrl from '../images/logos/favicon.png';

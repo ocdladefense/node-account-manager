@@ -94,11 +94,11 @@ export default function Footer() {
                         </p>
 
                         <div className="mt-2 flex flex-row gap-2 mb-4">
-                            {siteInfo.socials.map((social) => (
+                            {/*siteInfo.socials.map((social) => (
                                 <a key={social.name} href={social.href} className="hover:opacity-70">
                                     <img className="w-8 h-8" src={social.icon} alt={`${social.name} logo`} />
                                 </a>
-                            ))}
+                            ))*/}
                         </div>
                     </div>
                 </div>
