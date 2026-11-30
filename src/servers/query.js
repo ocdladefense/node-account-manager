@@ -74,7 +74,7 @@ function buildQuery(name, cookies, eventId, productIds) {
     else if (name == "account-contacts")
     {
         let accountId = cookies.account_id;
-        return `SELECT Id, Name, Email, Ocdla_Member_Status__c, Ocdla_Membership_Expiration_Date__c FROM Contact WHERE AccountId = '${accountId}'`;
+        return `SELECT Id, Name, Email, Ocdla_Member_Status__c, Ocdla_Membership_Expiration_Date__c FROM Contact WHERE Ocdla_Current_Member_Flag__c = True AND AccountId = '${accountId}'`;
     }
     else if (name == "events")
     {
