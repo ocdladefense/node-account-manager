@@ -9,6 +9,8 @@ export default function EventCard({ event, registerHandler }) {
         .join(" ");
 
 
+    let link = "https://ocdla.my.site.com/OcdlaEvent?id=" + event.Id;
+
     return (
         <div className="card bg-base-100 card-md shadow-sm w-96">
 
@@ -35,7 +37,7 @@ export default function EventCard({ event, registerHandler }) {
                     <ButtonSmall
                         label="Register"
                         buttonType="button"
-                        action={() => registerHandler({ Id: event.Id, Name: event.Name }, "event")}
+                        action={() => window.open(link, "_blank")}
                     />
 
                 </div>

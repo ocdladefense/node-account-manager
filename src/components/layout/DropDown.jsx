@@ -54,7 +54,7 @@ export default function Dropdown({ loggedIn, userName, userInitial, onAuth, onLo
                         <MenuItem>
                             <a href="https://lod.ocdla.org/" className="block cursor-pointer px-4 py-2 text-sm text-gray-700 data-focus:bg-gray-100" target="_blank"
                                 rel="noopener noreferrer">
-                                Library of defense
+                                Library of Defense
                             </a>
                         </MenuItem>
 
@@ -66,7 +66,7 @@ export default function Dropdown({ loggedIn, userName, userInitial, onAuth, onLo
                         </MenuItem>
 
                         <MenuItem>
-                            <a href="https://media.ocdla.org" className="block cursor-pointer px-4 py-2 text-sm text-gray-700 data-focus:bg-gray-100" target="_blank"
+                            <a href="https://ocdla.my.site.com/Videos" className="block cursor-pointer px-4 py-2 text-sm text-gray-700 data-focus:bg-gray-100" target="_blank"
                                 rel="noopener noreferrer">
                                 Videos
                             </a>

@@ -35,7 +35,7 @@ export default function Phone({ label, value, privacy }) {
             <div>
                 <div className="form-field gap-1 rounded">
                     <label className="text-xl block text-sm font-semibold mb-2">{label}</label>
-                    <p className="text-xl">{cutValue}</p>
+                    <p className="text-sm">{cutValue}</p>
                 </div>
             </div>
         );
@@ -43,8 +43,8 @@ export default function Phone({ label, value, privacy }) {
     return (
         <div>
             <div className="form-field gap-1 rounded ">
-                <label className="text-xl block text-sm font-semibold mb-2">{label}</label>
-                <p className="text-xl" onClick={() => handleClick(value)}>{formattedValue}</p>
+                <label className=" block text-sm font-semibold mb-2">{label}</label>
+                <p className="text-sm" onClick={() => handleClick(value)}>{formattedValue}</p>
             </div>
         </div>
     );

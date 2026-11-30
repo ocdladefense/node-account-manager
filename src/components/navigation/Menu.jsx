@@ -111,13 +111,15 @@ export default function Menu() {
                             <VscSymbolEvent />
                             Seminars and Events
                         </a>
-                    </li>     Restore commented out href links!!!! */}
+                    </li>     Restore commented out href links!!!! 
                     <li>
                         <a href="/jobs" className={`p-2 font-semibold  ${currentPath.match(routePatterns.jobs) ? active : ''}`}>
                             <IoIosHammer />
                             Jobs
                         </a>
                     </li>
+
+                    */}
                 </ul>
             </div>
         </>

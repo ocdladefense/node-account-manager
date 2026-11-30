@@ -83,7 +83,7 @@ export default function Contact() {
             {contact && (
                 <div className="">
 
-                    <div className="flex justify-between items-center mb-6">
+                    <div className=" mb-2">
                         <h1 className="text-2xl font-bold">{contact.Salutation || ''} {contact.Name}</h1>
                         {contact.Ocdla_Organization__c}
                     </div>
@@ -116,7 +116,7 @@ export default function Contact() {
                         <Phone label="Phone" value={contact.Phone} privacy={false} />
                         <Phone label="Cell" value={contact.Ocdla_Cell_Phone__c} privacy={true} />
                         <Phone label="Fax" value={contact.Fax} privacy={false} />
-                        <Website label="OCDLA Website" value={contact.Ocdla_Website__c} />
+                        <Website label="Website" value={contact.Ocdla_Website__c} />
                     </Section>
 
 

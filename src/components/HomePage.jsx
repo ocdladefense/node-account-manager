@@ -80,13 +80,14 @@ export default function HomePage() {
 
     return (
         <>
-            <h1 className="text-2xl font-bold mb-4">Welcome to OCDLA!</h1>
 
             <StatusWidget renewHandler={openOrderConfirmation} />
 
             <EventsWidget registerHandler={openOrderConfirmationForEvent} />
 
+            {/*
             <SubscriptionsWidget subscribeHandler={openOrderConfirmation} />
+*/}
 
             {/*-------------------- START OF MODAL SECTION -------------------- */}
 

@@ -128,13 +128,16 @@ export default function ContactForm() {
         <div>
             {contact && (
                 <div className="container mx-auto px-2">
-                    <h1 className="text-2xl font-bold mb-6">Edit Contact</h1>
-                    <FileUpload name="picture" label="Profile Picture" accepting="images/*" applicationId={1} preview={false} afterUpload={saveFileData} />
+                    <h1 className="text-2xl font-bold mb-6">Editing your profile</h1>
+                    {/* <FileUpload name="picture" label="Profile Picture" accepting="images/*" applicationId={1} preview={false} afterUpload={saveFileData} /> */}
                     <form onSubmit={handleSubmit} className="max-w-2xl">
-                        <Actions foobar={normalActions} />
+
                         { /* Name */}
                         <fieldset className="border rounded p-4 mb-6">
                             <legend className="text-lg font-semibold">Name</legend>
+                            <div>
+                                <PickList defaultValue={contact.Salutation} metadata={metadata.getField("Salutation")} />
+                            </div>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <TextInput label="First Name" apiName="FirstName" currentValue={contact.FirstName} />
                                 <TextInput label="Middle Name" apiName="MiddleName" currentValue={contact.MiddleName} />
@@ -142,29 +145,30 @@ export default function ContactForm() {
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <TextInput label="Suffix" apiName="Suffix" currentValue={contact.Suffix} />
-                                <div>
-                                    <PickList defaultValue={contact.Salutation} metadata={metadata.getField("Salutation")} />
-                                </div>
                             </div>
                         </fieldset>
-                        {/* Opt Ins */}
-                        <fieldset className="border rounded p-4 mb-6">
-                            <legend className="text-lg font-semibold">Opt Ins</legend>
-                            <div className="mb-4">
-                                <CheckBox label="Legislative Opt Out" name="LegislativeAdvocacyOptOut__c" defaultValue={contact.LegislativeAdvocacyOptOut__c} />
-                                <CheckBox label="Is Expert Witness" name="Ocdla_Is_Expert_Witness__c" defaultValue={contact.Ocdla_Is_Expert_Witness__c} />
-                            </div>
-                        </fieldset>
+
+                        <TextInput label="Organization" apiName="Ocdla_Organization__c" currentValue={contact.Ocdla_Organization__c} />
+
                         {/* Bar Number and License Number */}
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                             <TextInput label="Bar Number" apiName="Ocdla_Bar_Number__c" currentValue={contact.Ocdla_Bar_Number__c} />
                             <TextInput label="Investigator License Number" apiName="Ocdla_Investigator_License_Number__c" currentValue={contact.Ocdla_Investigator_License_Number__c} />
-                            <TextInput label="Organization" apiName="Ocdla_Organization__c" currentValue={contact.Ocdla_Organization__c} />
                         </div>
-                        {/* Occupation */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                            <PickList defaultValue={contact.Public_Defense_Survey__c} metadata={metadata.getField("Public_Defense_Survey__c")} />
-                        </div>
+
+
+
+
+                        <fieldset className="border rounded p-4 mb-6">
+                            <legend className="text-lg font-semibold">Expert Witness</legend>
+                            <div className="mb-4">
+                                <CheckBox label="Is Expert Witness" name="Ocdla_Is_Expert_Witness__c" defaultValue={contact.Ocdla_Is_Expert_Witness__c} />
+                            </div>
+                        </fieldset>
+
+
+
+
                         {/* Contact Info */}
                         <fieldset className="border rounded p-4 mb-6">
                             <legend className="text-lg font-semibold">Contact Info</legend>
@@ -179,6 +183,8 @@ export default function ContactForm() {
                                 <TextInput label="Fax" apiName="Fax" currentValue={contact.Fax} />
                             </div>
                         </fieldset>
+
+
                         {/* Mailing Address */}
                         <fieldset className="border rounded p-4 mb-6">
                             <legend className="text-lg font-semibold">Mailing Address</legend>
@@ -190,6 +196,28 @@ export default function ContactForm() {
                                 <PickList defaultValue={contact.MailingAddress.countryCode} metadata={metadata.getField("MailingCountryCode")} />
                             </div>
                         </fieldset>
+
+
+                        {/* Opt Ins */}
+                        <fieldset className="border rounded p-4 mb-6">
+                            <legend className="text-lg font-semibold">Legislative Advocacy</legend>
+                            <p>Click the checkbox, below, if you do not wish to receive legislative advocacy communications specific to your legislative districts.</p>
+                            <div className="mb-4">
+                                <CheckBox label="Legislative Opt Out" name="LegislativeAdvocacyOptOut__c" defaultValue={contact.LegislativeAdvocacyOptOut__c} />
+                            </div>
+                        </fieldset>
+
+
+
+
+                        {/* Occupation */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <PickList defaultValue={contact.Public_Defense_Survey__c} metadata={metadata.getField("Public_Defense_Survey__c")} />
+                        </div>
+
+
+
+
                         {/* Buttons */}
                         <div className="flex">
                             <Button label="Save Changes" buttonType="submit" />
