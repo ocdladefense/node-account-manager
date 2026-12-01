@@ -19,10 +19,17 @@ export default function SelectPaymentMethod({ setData }) {
                 // const resp = await fetch("/api/query/event-products?eventId=" + selectedEvent?.Id);
                 // const data = await resp.json();
 
+                // Authorize.net sandbox test payment method
                 let data = {
                     records: [
-                        { Id: "card_1234", Name: "Visa ending in 1234", type: "saved_card" },
-                        { Id: "card_5678", Name: "Mastercard ending in 5678", type: "saved_card" }
+                        {
+                            Id: "card_4242",
+                            Name: "Test Visa ending in 4242",
+                            type: "saved_card",
+                            cardNumber: "4242424242424242",
+                            expirationDate: "0842",
+                            cardCode: "999"
+                        }
                     ]
                 }
 
@@ -65,7 +72,19 @@ export default function SelectPaymentMethod({ setData }) {
             <DropMenu
                 label={selectedOption ? selectedOption.Name : "Choose a payment method."}
                 entries={paymentOptions}
-                handler={(option) => { setSelectedOption(option); setData(prev => ({ ...prev, paymentMethodId: option.Id })); }}
+                handler={(option) => {
+                    setSelectedOption(option);
+                    console.log("Selected payment method:", option.Id);
+                    setData(prev => ({
+                        ...prev,
+                        paymentMethodId: option.Id,
+                        creditCard: option.Id === "card_4242" ? {
+                            cardNumber: option.cardNumber,
+                            expirationDate: option.expirationDate,
+                            cardCode: option.cardCode
+                        } : null
+                    }));
+                }}
                 thingThatGetsDisplayed={(option) => option.Name}
             />
 
