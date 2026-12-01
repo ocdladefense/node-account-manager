@@ -25,16 +25,12 @@ let client;
  * Goal - execute Salesforce REST api endpoint to create an single order, with one order product for each contactId in the array.
  */
 router.post("/orders", async (req, res) => {
-
-    console.log(req.body);
     let accountId = req.cookies.account_id;
     let orderLines = req.body.orderLines;
     let paymentMethodId = req.body.paymentMethodId;
+    let creditCard = req.body.creditCard;
     let url = req.cookies.instance_url;
     let token = req.cookies.access_token;
-
-    // Authorize.net Test Visa Card credentials
-    let visaCC = CreditCard.newVisaTestCard();
 
     let transId = null;
 
@@ -87,7 +83,14 @@ router.post("/orders", async (req, res) => {
     if (order.isCreditCard())
     {
 
-        await chargeCreditCard(info, visaCC).then((resp) => {
+        // Construct credit card using client-supplied information
+        let card = new CreditCard(
+            creditCard.cardNumber,
+            creditCard.expirationDate,
+            creditCard.cardCode
+        );
+
+        await chargeCreditCard(info, card).then((resp) => {
 
             transId = resp.getTransactionResponse().getTransId();
             // Now we need to save the transactionId to the order in Salesforce, and activate the order.
