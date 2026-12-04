@@ -8,15 +8,40 @@ const { APIContracts, APIControllers } = AuthorizeNet;
 const AUTHORIZE_NET_API_LOGIN_ID = process.env.AUTHORIZE_NET_API_LOGIN_ID;
 const AUTHORIZE_NET_TRANSACTION_KEY = process.env.AUTHORIZE_NET_TRANSACTION_KEY;
 
-export default function chargeCreditCard(order, cc) {
+
+
+export default function chargeCreditCard(order, cc, customer) {
     var credentials = new APIContracts.MerchantAuthenticationType();
     credentials.setName(AUTHORIZE_NET_API_LOGIN_ID);
     credentials.setTransactionKey(AUTHORIZE_NET_TRANSACTION_KEY);
+
+
+
+
+
+
+
+    const customerProfile = new APIContracts.CustomerDataType();
+    customerProfile.setEmail(customer.email);
+    if (customer.contactId)
+    {
+        customerProfile.setId(customer.contactId);
+    }
+
+
 
     var creditCard = new APIContracts.CreditCardType();
     creditCard.setCardNumber(cc.getCardNumber());
     creditCard.setExpirationDate(cc.getExpirationDate());
     creditCard.setCardCode(cc.getCardCode());
+
+
+
+
+    // Tell Authorize.Net to create a CIM profile from this transaction
+    const customerProfileConfig = new APIContracts.CustomerProfilePaymentType();
+    customerProfileConfig.setCreateProfile(true);
+
 
     var paymentType = new APIContracts.PaymentType();
     paymentType.setCreditCard(creditCard);
@@ -55,10 +80,12 @@ export default function chargeCreditCard(order, cc) {
 
     var body = new APIContracts.TransactionRequestType();
     body.setTransactionType(APIContracts.TransactionTypeEnum.AUTHCAPTURETRANSACTION);
+    body.setOrder(orderDetails);
+    body.setCustomer(customerProfile);
+    body.setProfile(customerProfileConfig);
     body.setPayment(paymentType);
     body.setAmount(order.Amount);
     body.setLineItems(lineItems);
-    body.setOrder(orderDetails);
     body.setBillTo(billTo);
     body.setTransactionSettings(configs);
 
@@ -75,7 +102,8 @@ export default function chargeCreditCard(order, cc) {
 
             var resp = ctrl.getResponse();
 
-            if (resp != null) {
+            if (resp != null)
+            {
                 var response = new APIContracts.CreateTransactionResponse(resp);
 
                 console.log(JSON.stringify(response, null, 2));
@@ -83,7 +111,8 @@ export default function chargeCreditCard(order, cc) {
                 resolve(response);
             }
 
-            else {
+            else
+            {
                 reject(new Error('Failed to create transaction'));
             }
 

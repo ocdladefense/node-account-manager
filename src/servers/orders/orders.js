@@ -78,6 +78,8 @@ router.post("/orders", async (req, res) => {
         lineItems: order.getLineItems()
     };
 
+    let customer = {};
+
 
 
     if (order.isCreditCard())
@@ -90,9 +92,11 @@ router.post("/orders", async (req, res) => {
             creditCard.cardCode
         );
 
-        await chargeCreditCard(info, card).then((resp) => {
-
-            transId = resp.getTransactionResponse().getTransId();
+        await chargeCreditCard(info, card, customer).then((resp) => {
+            let r = resp.getTransactionResponse();
+            transId = r.getTransId();
+            customer.customerProfileId = r?.getCustomerProfileId();
+            customer.paymentProfileId = r?.getCustomerPaymentProfileIdList()?.getNumericString()?.[0];
             // Now we need to save the transactionId to the order in Salesforce, and activate the order.
         });
     }
