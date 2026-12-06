@@ -102,7 +102,7 @@ export default function SelectPaymentMethod({ setData }) {
                     setData(prev => ({
                         ...prev,
                         paymentMethodId: option.Id,
-                        creditCard: option.Id === "card_4242" ? {
+                        creditCard: option.type === "saved_card" ? {
                             cardNumber: option.cardNumber,
                             expirationDate: option.expirationDate,
                             cardCode: option.cardCode
