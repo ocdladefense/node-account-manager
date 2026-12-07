@@ -78,7 +78,10 @@ router.post("/orders", async (req, res) => {
         lineItems: order.getLineItems()
     };
 
-    let customer = {};
+    let customer = {
+        email: 'jbernal.web.dev@gmail.com',
+        contactId: 'abcd1234'
+    };
 
 
 
@@ -93,20 +96,23 @@ router.post("/orders", async (req, res) => {
         );
 
         await chargeCreditCard(info, card, customer).then((resp) => {
-            let r = resp.getTransactionResponse();
-            transId = r.getTransId();
-            customer.customerProfileId = r?.getCustomerProfileId();
-            customer.paymentProfileId = r?.getCustomerPaymentProfileIdList()?.getNumericString()?.[0];
+            let txResp = resp.getTransactionResponse();
+            const profileResp = resp.getProfileResponse();
+            console.dir(resp, { depth: null });
+            transId = txResp.getTransId();
+            customer.customerProfileId = profileResp?.getCustomerProfileId();
+            customer.paymentProfileId = profileResp?.getCustomerPaymentProfileIdList()?.getNumericString()?.[0];
             // Now we need to save the transactionId to the order in Salesforce, and activate the order.
         });
     }
 
 
-    await client.update("Order", {
+    let updateResp = await client.update("Order", {
         Id: newOrderId,
-        Activate__c: true,
-        TransactionId__c: transId
+        Activate__c: true
     });
+
+    console.dir(updateResp, { depth: null });
 
 
     res.json({ ...info, transactionId: transId });

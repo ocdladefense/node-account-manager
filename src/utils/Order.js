@@ -28,11 +28,14 @@ export default class Order {
 
     async toObject() {
 
-        if (this.paymentMethodId == "invoice") {
+        if (this.paymentMethodId == "invoice")
+        {
             this.order.PostingEntity__c = "Invoice";
-        } else {
+        } else
+        {
             this.order.PostingEntity__c = "Receipt";
         }
+        this.order.Origin__c = "Test Order";
 
         let lines = this.toOrderItems();
 
@@ -94,7 +97,8 @@ export default class Order {
     static getOrderDescription(orderLines) {
         const productQuantities = new Map();
 
-        for (const line of orderLines) {
+        for (const line of orderLines)
+        {
             const quantity = productQuantities.get(line.name) ?? 0;
             productQuantities.set(line.name, quantity + line.quantity);
         }
@@ -148,7 +152,8 @@ export default class Order {
 
         let vals = [];
 
-        for (let orderLine of this.orderLines) {
+        for (let orderLine of this.orderLines)
+        {
             vals.push(orderLine[prop]);
         }
         return vals;
@@ -178,7 +183,8 @@ export function hashContactIds(arr) {
     const combinedString = arr.join('|');
     let hash = 0;
 
-    for (let i = 0; i < combinedString.length; i++) {
+    for (let i = 0; i < combinedString.length; i++)
+    {
         const char = combinedString.charCodeAt(i);
         // Bitwise operations to generate the 32-bit integer hash
         hash = ((hash << 5) - hash) + char;
@@ -214,7 +220,8 @@ export async function updateOrderStatus(orderId, response) {
 
     console.log("updateResp:", updateResp.status);
 
-    if (!updateResp.ok) {
+    if (!updateResp.ok)
+    {
         throw new Error(`Failed to update Salesforce Order. Status: ${updateResp.status}`);
     }
 }
