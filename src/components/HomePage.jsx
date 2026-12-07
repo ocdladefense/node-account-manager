@@ -83,6 +83,22 @@ export default function HomePage() {
 
             <StatusWidget renewHandler={openOrderConfirmation} />
 
+
+            <h1 className="mt-12 text-2xl font-bold mb-4">Your tickets & subscriptions</h1>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="card bg-base-100 w-96 shadow-sm">
+                    <div className="card-header-fallback"></div>
+                    <div className="card-body">
+                        <h2 className="card-title">Winter Conference</h2>
+                        <p className="venue">Portland, Oregon - The Benson Hotel</p>
+                        <p className="description">Dec. 4-5, 2026</p>
+                        <div className="card-actions justify-end">
+                            <button className="btn btn-primary">View Materials</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <EventsWidget registerHandler={openOrderConfirmationForEvent} />
 
             {/*

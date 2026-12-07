@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PlatformEventSubscriberConfig xmlns="http://sforce.com">
+    <platformEventConsumer>OrderActivateRequestTrigger</platformEventConsumer>
+    <batchSize>200</batchSize>
+    <masterLabel>OrderActivateRequestTriggerConfig</masterLabel>
+    <user>membernation@ocdla.com</user>
+    <isProtected>false</isProtected>
+</PlatformEventSubscriberConfig>

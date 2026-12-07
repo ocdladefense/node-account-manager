@@ -7,19 +7,22 @@ export function EventsWidget({ registerHandler }) {
 
     useEffect(() => {
         const fetchEvents = async () => {
-            try {
+            try
+            {
                 const resp = await fetch("/api/query/events");
                 const data = await resp.json();
                 const records = data.records;
 
-                if (!resp.ok) {
+                if (!resp.ok)
+                {
                     throw new Error(
                         data.error || "Unable to retrieve events."
                     );
                 }
 
                 setEvents(records);
-            } catch (error) {
+            } catch (error)
+            {
                 console.error("Error fetching events:", error);
             }
         };
@@ -31,6 +34,7 @@ export function EventsWidget({ registerHandler }) {
         <div>
             <h1 className="mt-12 text-2xl font-bold mb-4">Upcoming Events</h1>
             <div className="flex flex-wrap gap-6 mt-6">
+                {!events.length && <p>No upcoming events at this time.  View all events at the <a href="https://ocdla.my.site.com/" target="_blank">OCDLA Store</a>.</p>}
                 {events.map((event) => (
                     <EventCard
                         key={event.Id}

@@ -14,3 +14,34 @@ fieldset legend {
   letter-spacing: 0.05em;  /* Improves readability on small caps */
   color: #64748b;          /* Slate gray */
 }
+
+
+.ticket-header-fallback {
+  height: 120px;
+  background: 
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.04),
+      rgba(255, 255, 255, 0.04) 10px,
+      transparent 10px,
+      transparent 20px
+    ),
+    linear-gradient(135deg, #1e293b 0%, #334155 100%);
+}
+
+
+.card-header-fallback {
+  height: 120px;
+  background: 
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.08),
+      rgba(255, 255, 255, 0.08) 12px,
+      transparent 12px,
+      transparent 24px
+    ),
+    linear-gradient(135deg, #476c9b 0%, #688db9 100%);
+}
+
+
+  
