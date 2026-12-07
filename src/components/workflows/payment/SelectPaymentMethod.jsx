@@ -23,15 +23,39 @@ export default function SelectPaymentMethod({ setData }) {
                 let data = {
                     records: [
                         {
-                            Id: "card_4242",
-                            Name: "Test Visa ending in 4242",
+                            Id: "card_0015",
+                            Name: "Test Mastercard ending in 0015",
                             type: "saved_card",
-                            cardNumber: "4242424242424242",
+                            cardNumber: "5424000000000015",
                             expirationDate: "0842",
-                            cardCode: "999"
+                            cardCode: "900"
+                        },
+                        {
+                            Id: "card_1111",
+                            Name: "Test Visa ending in 1111",
+                            type: "saved_card",
+                            cardNumber: "4111111111111111",
+                            expirationDate: "0842",
+                            cardCode: "900"
+                        },
+                        {
+                            Id: "card_0012",
+                            Name: "Test Discover ending in 0012",
+                            type: "saved_card",
+                            cardNumber: "6011000000000012",
+                            expirationDate: "0842",
+                            cardCode: "900"
+                        },
+                        {
+                            Id: "card_0002",
+                            Name: "Test AmEx ending in 0002",
+                            type: "saved_card",
+                            cardNumber: "370000000000002",
+                            expirationDate: "0842",
+                            cardCode: "1234"
                         }
                     ]
-                }
+                };
 
                 // if (!resp.ok) {
                 //     throw new Error(
@@ -78,7 +102,7 @@ export default function SelectPaymentMethod({ setData }) {
                     setData(prev => ({
                         ...prev,
                         paymentMethodId: option.Id,
-                        creditCard: option.Id === "card_4242" ? {
+                        creditCard: option.type === "saved_card" ? {
                             cardNumber: option.cardNumber,
                             expirationDate: option.expirationDate,
                             cardCode: option.cardCode
