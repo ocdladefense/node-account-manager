@@ -10,7 +10,7 @@ const AUTHORIZE_NET_TRANSACTION_KEY = process.env.AUTHORIZE_NET_TRANSACTION_KEY;
 
 
 
-export default function chargeCreditCard(order, cc, customer) {
+export default function chargeCreditCard(order, card) {
     var credentials = new APIContracts.MerchantAuthenticationType();
     credentials.setName(AUTHORIZE_NET_API_LOGIN_ID);
     credentials.setTransactionKey(AUTHORIZE_NET_TRANSACTION_KEY);
@@ -22,18 +22,18 @@ export default function chargeCreditCard(order, cc, customer) {
 
 
     const customerProfile = new APIContracts.CustomerDataType();
-    customerProfile.setEmail(customer.email);
-    if (customer.contactId)
+    customerProfile.setEmail(order.BillToContact.Email);
+    if (order.BillToContact.Id)
     {
-        customerProfile.setId(customer.contactId);
+        customerProfile.setId(order.BillToContact.Id);
     }
 
 
 
     var creditCard = new APIContracts.CreditCardType();
-    creditCard.setCardNumber(cc.getCardNumber());
-    creditCard.setExpirationDate(cc.getExpirationDate());
-    creditCard.setCardCode(cc.getCardCode());
+    creditCard.setCardNumber(card.getCardNumber());
+    creditCard.setExpirationDate(card.getExpirationDate());
+    creditCard.setCardCode(card.getCardCode());
 
 
 
@@ -48,7 +48,7 @@ export default function chargeCreditCard(order, cc, customer) {
 
     var orderDetails = new APIContracts.OrderType();
     orderDetails.setInvoiceNumber(order.OrderNumber);
-    orderDetails.setDescription(Order.getOrderDescription(order.lineItems));
+    orderDetails.setDescription(order.getDescription());
 
     var billTo = new APIContracts.CustomerAddressType();
     billTo.setFirstName(order.FirstName);

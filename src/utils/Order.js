@@ -1,45 +1,68 @@
+const DEFAULT_POSTING_ENTITY = "Invoice";
+const DEFAULT_ORDER_ORIGIN = "Test Order";
+const PAYMENT_METHOD_INVOICE = "invoice";
+
+
+
+
 
 export default class Order {
 
-    order = {};
 
-    orderLines = [];
-    contactId = null;
+    accountId;
+
+    contactId;
+
+    lines = [];
+
     pricebookEntries = null;
+
     paymentMethodId = null;
+
     pricebook2Id = null;
 
-    constructor(accountId, contactId) {
-        this.orderLines = [];
+    status = "Draft";
 
-        this.order = {
+    orderId;
+
+    totalAmount;
+
+    billToContact = {};
+
+
+
+
+    constructor(accountId, contactId) {
+        this.accountId = accountId;
+        this.contactId = contactId;
+        this.lines = [];
+    }
+
+
+
+
+
+
+    // Prepare the body of the composite request for INSERTING this object.
+    async toSObject() {
+
+
+
+        let order = {
             AccountId: accountId,
             EffectiveDate: new Date().toISOString().split('T')[0],
             Status: "Draft",
             Pricebook2Id: null,
             BillToContactId: contactId,
-            PostingEntity__c: "Invoice"
+            PostingEntity__c: DEFAULT_POSTING_ENTITY,
+            Origin__c: DEFAULT_ORDER_ORIGIN
         };
 
 
-    }
-
-
-
-    async toObject() {
-
-        if (this.paymentMethodId == "invoice")
-        {
-            this.order.PostingEntity__c = "Invoice";
-        } else
-        {
-            this.order.PostingEntity__c = "Receipt";
-        }
-        this.order.Origin__c = "Test Order";
 
         let lines = this.toOrderItems();
 
-        this.order.OrderItems = {
+        order.OrderItems = {
             records: lines.map((line, index) => ({
                 attributes: { type: "OrderItem", referenceId: "refItem" + (index + 1) },
                 ...line
@@ -47,28 +70,38 @@ export default class Order {
         };
 
         return {
-            records: [{ attributes: { type: "Order", referenceId: "refOrder1" }, ...this.order }]
+            records: [{ attributes: { type: "Order", referenceId: "refOrder1" }, ...order }]
         };
     }
 
 
     getStatus() {
-        return this.order.Status;
+        return this.status;
     }
+
+
 
     setPaymentMethod(paymentMethodId) {
         this.paymentMethodId = paymentMethodId;
+
+        if (this.paymentMethodId == PAYMENT_METHOD_INVOICE)
+        {
+            this.postingEntity = "Invoice";
+        } else
+        {
+            this.postingEntity = "Receipt";
+        }
     }
 
 
     setPricebook2Id(standardPricebookId) {
-        this.order.Pricebook2Id = standardPricebookId;
+        this.pricebook2Id = standardPricebookId;
     }
 
 
     addLines(orderLines) {
-        this.orderLines = this.orderLines || [];
-        this.orderLines.push(...orderLines);
+        this.lines = this.lines || [];
+        this.lines.push(...orderLines);
     }
 
 
@@ -80,7 +113,7 @@ export default class Order {
 
     toOrderItems() {
 
-        return this.orderLines.map(line => {
+        return this.lines.map(line => {
             const pricebookEntry = this.pricebookEntries.get(line.productId);
 
             return {
@@ -94,10 +127,10 @@ export default class Order {
 
     }
 
-    static getOrderDescription(orderLines) {
+    getOescription() {
         const productQuantities = new Map();
 
-        for (const line of orderLines)
+        for (const line of this.lines)
         {
             const quantity = productQuantities.get(line.name) ?? 0;
             productQuantities.set(line.name, quantity + line.quantity);
@@ -132,7 +165,7 @@ export default class Order {
 
 
     getLineItems() {
-        return Object.values(this.orderLines).map(line => {
+        return Object.values(this.lines).map(line => {
             const product = this.pricebookEntries.get(line.productId).Product2;
 
             return {
@@ -152,7 +185,7 @@ export default class Order {
 
         let vals = [];
 
-        for (let orderLine of this.orderLines)
+        for (let orderLine of this.lines)
         {
             vals.push(orderLine[prop]);
         }
@@ -163,7 +196,12 @@ export default class Order {
 
 
     isCreditCard() {
-        return this.paymentMethodId !== "invoice";
+        return Order.isCreditCardOrder(this.paymentMethodId);
+    }
+
+
+    static isCreditCardOrder(paymentMethodId) {
+        return paymentMethodId !== PAYMENT_METHOD_INVOICE;
     }
 
 

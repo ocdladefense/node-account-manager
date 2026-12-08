@@ -8,6 +8,8 @@ import CreditCard from "./CreditCard.js";
 
 const router = express.Router();
 const FORCE_PAYMENT_ERROR = false;
+
+
 let client;
 
 
@@ -31,12 +33,25 @@ router.post("/orders", async (req, res) => {
     let creditCard = req.body.creditCard;
     let url = req.cookies.instance_url;
     let token = req.cookies.access_token;
-
+    let contactId = req.cookies.contact_id;
     let transId = null;
 
 
+    // Construct credit card using client-supplied information
+    if (Order.isCreditCardOrder(paymentMethodId))
+    {
+        let card = new CreditCard(
+            creditCard.cardNumber,
+            creditCard.expirationDate,
+            creditCard.cardCode
+        );
+    }
+
+
+
+
     client = new SalesforceRestApi(url, token);
-    let order = new Order(accountId, req.cookies.contact_id);
+    let order = new Order(accountId, contactId);
     order.addLines(Object.values(orderLines));
     order.setPaymentMethod(paymentMethodId);
 
@@ -45,13 +60,11 @@ router.post("/orders", async (req, res) => {
     let pricebookEntries = await getPricebookEntries(Object.values(orderLines));
 
 
-
-
     order.setPricebook2Id(standardPricebookId);
     order.setPricebookEntries(pricebookEntries);
 
     let sf = new SalesforceCompositeRequest("Order");
-    let body = await order.toObject();
+    let body = await order.toSObject();
     console.log("PROCESSING ORDER");
     console.dir(body, { depth: null });
     sf.setBody(JSON.stringify(body));
@@ -64,38 +77,26 @@ router.post("/orders", async (req, res) => {
     let newOrderId = respBody.results[0].id;
 
 
-    const { records: [priceRecord] } = await client.query(`SELECT Id, OrderNumber, BillToContact.FirstName, BillToContact.LastName, PostingEntity__c, TotalAmount FROM Order WHERE Id = '${newOrderId}'`);
-    console.log("ORDER INFO:", priceRecord);
+    // Now that the order and related records have been created, we can proceed with any additional processing.
+    const { records: [orderInsert] } = await client.query(`SELECT OrderNumber, BillToContactId, BillToContact.FirstName, BillToContact.LastName, BillToContact.Email, TotalAmount FROM Order WHERE Id = '${newOrderId}'`);
+    console.log("ORDER INFO:", orderInsert);
 
-    let info = {
-        Id: newOrderId,
-        OrderNumber: priceRecord.OrderNumber,
-        PostingEntity__c: priceRecord.PostingEntity__c,
-        FirstName: priceRecord.BillToContact.FirstName,
-        LastName: priceRecord.BillToContact.LastName,
-        Amount: priceRecord.TotalAmount,
-        Origin__c: 'Test Order',
-        lineItems: order.getLineItems()
-    };
-
-    let customer = {
-        email: 'jbernal.web.dev@gmail.com',
-        contactId: 'abcd1234'
-    };
+    order.setId(newOrderId);
+    order.setOrderNumber(orderInsert.OrderNumber);
+    order.setBillToContact({
+        Id: orderInsert.BillToContactId,
+        FirstName: orderInsert.BillToContact.FirstName,
+        LastName: orderInsert.BillToContact.LastName,
+        Email: orderInsert.BillToContact.Email
+    });
+    order.setTotalAmount(orderInsert.TotalAmount);
+    order.setOrigin(DEFAULT_ORDER_ORIGIN);
 
 
 
     if (order.isCreditCard())
     {
-
-        // Construct credit card using client-supplied information
-        let card = new CreditCard(
-            creditCard.cardNumber,
-            creditCard.expirationDate,
-            creditCard.cardCode
-        );
-
-        await chargeCreditCard(info, card, customer).then((resp) => {
+        await chargeCreditCard(order, card).then((resp) => {
             let txResp = resp.getTransactionResponse();
             const profileResp = resp.getProfileResponse();
             console.dir(resp, { depth: null });
