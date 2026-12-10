@@ -1,6 +1,6 @@
 import express from "express";
 import SalesforceRestApi from '@ocdla/salesforce/SalesforceRestApi.js';
-import SalesforceCompositeRequest from '@ocdla/salesforce/SalesforceCompositeRequest.js';
+import CompositeTreeRequest from '@ocdla/salesforce/request/CompositeTreeRequest.js';
 import chargeCreditCard from './charge.js';
 import Order from "../../utils/Order.js";
 import CreditCard from "./CreditCard.js";
@@ -11,6 +11,13 @@ const FORCE_PAYMENT_ERROR = false;
 
 
 let client;
+
+
+function logAll(obj) {
+    console.dir(obj, { depth: null });
+}
+
+console.all = logAll;
 
 
 
@@ -34,7 +41,7 @@ router.post("/orders", async (req, res) => {
     let url = req.cookies.instance_url;
     let token = req.cookies.access_token;
     let contactId = req.cookies.contact_id;
-    let transId = null;
+    let transId, customerProfileId, paymentProfileId;
 
 
     // Construct credit card using client-supplied information
@@ -63,14 +70,17 @@ router.post("/orders", async (req, res) => {
     order.setPricebook2Id(standardPricebookId);
     order.setPricebookEntries(pricebookEntries);
 
-    let sf = new SalesforceCompositeRequest("Order");
-    let body = await order.toSObject();
-    console.log("PROCESSING ORDER");
+    let sfreq = new CompositeTreeRequest("Order");
+    let body = order.toBody();
+    sfreq.setBody(JSON.stringify(body));
     console.dir(body, { depth: null });
-    sf.setBody(JSON.stringify(body));
+
+
+
+    console.log("PROCESSING ORDER");
+    let resp = await client.send(sfreq);
 
     console.log("COMPOSITE RESPONSE");
-    let resp = await client.composite(sf);
     let respBody = await resp.json();
     console.dir(respBody, { depth: null });
 
@@ -94,17 +104,23 @@ router.post("/orders", async (req, res) => {
 
 
 
+
+
     if (order.isCreditCard())
     {
-        await chargeCreditCard(order, card).then((resp) => {
+        ({ transId, customerProfileId, paymentProfileId } = await chargeCreditCard(order, card).then((resp) => {
             let txResp = resp.getTransactionResponse();
             const profileResp = resp.getProfileResponse();
             console.dir(resp, { depth: null });
-            transId = txResp.getTransId();
-            customer.customerProfileId = profileResp?.getCustomerProfileId();
-            customer.paymentProfileId = profileResp?.getCustomerPaymentProfileIdList()?.getNumericString()?.[0];
+
+
+            let transId = txResp.getTransId();
+            let customerProfileId = profileResp?.getCustomerProfileId();
+            let paymentProfileId = profileResp?.getCustomerPaymentProfileIdList()?.getNumericString()?.[0];
+
+            return { transId, customerProfileId, paymentProfileId };
             // Now we need to save the transactionId to the order in Salesforce, and activate the order.
-        });
+        }));
     }
 
 

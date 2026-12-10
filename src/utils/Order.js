@@ -44,16 +44,16 @@ export default class Order {
 
 
     // Prepare the body of the composite request for INSERTING this object.
-    async toSObject() {
+    toBody() {
 
 
 
         let order = {
-            AccountId: accountId,
+            AccountId: this.accountId,
             EffectiveDate: new Date().toISOString().split('T')[0],
             Status: "Draft",
-            Pricebook2Id: null,
-            BillToContactId: contactId,
+            Pricebook2Id: this.pricebook2Id,
+            BillToContactId: this.contactId,
             PostingEntity__c: DEFAULT_POSTING_ENTITY,
             Origin__c: DEFAULT_ORDER_ORIGIN
         };
