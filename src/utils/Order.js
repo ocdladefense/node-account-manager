@@ -29,6 +29,12 @@ export default class Order {
 
     billToContact = {};
 
+    orderNumber;
+
+    origin = DEFAULT_ORDER_ORIGIN;
+
+    postingEntity = DEFAULT_POSTING_ENTITY;
+
 
 
 
@@ -37,6 +43,71 @@ export default class Order {
         this.contactId = contactId;
         this.lines = [];
     }
+
+
+
+
+
+    setId(orderId) {
+        this.orderId = orderId;
+    }
+
+    getId() {
+        return this.orderId;
+    }
+
+
+
+
+    setOrderNumber(orderNumber) {
+        this.orderNumber = orderNumber;
+    }
+
+    getOrderNumber() {
+        return this.orderNumber;
+    }
+
+
+
+
+    setBillToContact(contact) {
+        this.billToContact = contact;
+    }
+
+    getBillToContact() {
+        return this.billToContact;
+    }
+
+
+
+
+    setTotalAmount(totalAmount) {
+        this.totalAmount = totalAmount;
+    }
+
+    getTotalAmount() {
+        return this.totalAmount;
+    }
+
+
+
+
+    setOrigin(origin = DEFAULT_ORDER_ORIGIN) {
+        this.origin = origin;
+    }
+
+    getOrigin() {
+        return this.origin;
+    }
+
+
+
+
+    getPostingEntity() {
+        return this.postingEntity;
+    }
+
+
 
 
 
@@ -54,8 +125,8 @@ export default class Order {
             Status: "Draft",
             Pricebook2Id: this.pricebook2Id,
             BillToContactId: this.contactId,
-            PostingEntity__c: DEFAULT_POSTING_ENTITY,
-            Origin__c: DEFAULT_ORDER_ORIGIN
+            PostingEntity__c: this.postingEntity,
+            Origin__c: this.origin
         };
 
 
@@ -84,11 +155,9 @@ export default class Order {
     setPaymentMethod(paymentMethodId) {
         this.paymentMethodId = paymentMethodId;
 
-        if (this.paymentMethodId == PAYMENT_METHOD_INVOICE)
-        {
+        if (this.paymentMethodId == PAYMENT_METHOD_INVOICE) {
             this.postingEntity = "Invoice";
-        } else
-        {
+        } else {
             this.postingEntity = "Receipt";
         }
     }
@@ -127,11 +196,10 @@ export default class Order {
 
     }
 
-    getOescription() {
+    getDescription() {
         const productQuantities = new Map();
 
-        for (const line of this.lines)
-        {
+        for (const line of this.getLineItems()) {
             const quantity = productQuantities.get(line.name) ?? 0;
             productQuantities.set(line.name, quantity + line.quantity);
         }
@@ -185,8 +253,7 @@ export default class Order {
 
         let vals = [];
 
-        for (let orderLine of this.lines)
-        {
+        for (let orderLine of this.lines) {
             vals.push(orderLine[prop]);
         }
         return vals;
@@ -221,8 +288,7 @@ export function hashContactIds(arr) {
     const combinedString = arr.join('|');
     let hash = 0;
 
-    for (let i = 0; i < combinedString.length; i++)
-    {
+    for (let i = 0; i < combinedString.length; i++) {
         const char = combinedString.charCodeAt(i);
         // Bitwise operations to generate the 32-bit integer hash
         hash = ((hash << 5) - hash) + char;
@@ -258,8 +324,7 @@ export async function updateOrderStatus(orderId, response) {
 
     console.log("updateResp:", updateResp.status);
 
-    if (!updateResp.ok)
-    {
+    if (!updateResp.ok) {
         throw new Error(`Failed to update Salesforce Order. Status: ${updateResp.status}`);
     }
 }

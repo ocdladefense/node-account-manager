@@ -42,12 +42,12 @@ router.post("/orders", async (req, res) => {
     let token = req.cookies.access_token;
     let contactId = req.cookies.contact_id;
     let transId, customerProfileId, paymentProfileId;
+    let card = null;
 
 
     // Construct credit card using client-supplied information
-    if (Order.isCreditCardOrder(paymentMethodId))
-    {
-        let card = new CreditCard(
+    if (Order.isCreditCardOrder(paymentMethodId)) {
+        card = new CreditCard(
             creditCard.cardNumber,
             creditCard.expirationDate,
             creditCard.cardCode
@@ -61,6 +61,7 @@ router.post("/orders", async (req, res) => {
     let order = new Order(accountId, contactId);
     order.addLines(Object.values(orderLines));
     order.setPaymentMethod(paymentMethodId);
+    order.setOrigin();
 
 
     let { records: [{ Id: standardPricebookId }] } = await client.query("SELECT Id FROM Pricebook2 WHERE IsStandard = true");
@@ -100,14 +101,12 @@ router.post("/orders", async (req, res) => {
         Email: orderInsert.BillToContact.Email
     });
     order.setTotalAmount(orderInsert.TotalAmount);
-    order.setOrigin(DEFAULT_ORDER_ORIGIN);
 
 
 
 
 
-    if (order.isCreditCard())
-    {
+    if (order.isCreditCard()) {
         ({ transId, customerProfileId, paymentProfileId } = await chargeCreditCard(order, card).then((resp) => {
             let txResp = resp.getTransactionResponse();
             const profileResp = resp.getProfileResponse();
@@ -132,7 +131,13 @@ router.post("/orders", async (req, res) => {
     console.dir(updateResp, { depth: null });
 
 
-    res.json({ ...info, transactionId: transId });
+    return res.json({
+        Id: order.getId(),
+        OrderNumber: order.getOrderNumber(),
+        PostingEntity__c: order.getPostingEntity(),
+        TotalAmount: order.getTotalAmount(),
+        transactionId: transId ?? null
+    });
 });
 
 
@@ -151,8 +156,7 @@ async function getPricebookEntries(orderLines) {
     const { records: pricebookEntries } = await client.query(query);
 
 
-    for (const entry of pricebookEntries)
-    {
+    for (const entry of pricebookEntries) {
         entries.set(entry.Product2Id, entry);
     }
 
@@ -168,36 +172,29 @@ function parseTransactionResponse(response) {
 
 
 
-    if (response.getMessages().getResultCode() == APIContracts.MessageTypeEnum.OK)
-    {
-        if (response.getTransactionResponse().getMessages() != null)
-        {
+    if (response.getMessages().getResultCode() == APIContracts.MessageTypeEnum.OK) {
+        if (response.getTransactionResponse().getMessages() != null) {
             console.log('Successfully created transaction with Transaction ID: ' + response.getTransactionResponse().getTransId());
             console.log('Response Code: ' + response.getTransactionResponse().getResponseCode());
             console.log('Message Code: ' + response.getTransactionResponse().getMessages().getMessage()[0].getCode());
             console.log('Description: ' + response.getTransactionResponse().getMessages().getMessage()[0].getDescription());
         }
-        else
-        {
+        else {
             console.log('Failed Transaction.');
-            if (response.getTransactionResponse().getErrors() != null)
-            {
+            if (response.getTransactionResponse().getErrors() != null) {
                 console.log('Error Code: ' + response.getTransactionResponse().getErrors().getError()[0].getErrorCode());
                 console.log('Error message: ' + response.getTransactionResponse().getErrors().getError()[0].getErrorText());
             }
         }
     }
-    else
-    {
+    else {
         console.log('Failed Transaction. ');
-        if (response.getTransactionResponse() != null && response.getTransactionResponse().getErrors() != null)
-        {
+        if (response.getTransactionResponse() != null && response.getTransactionResponse().getErrors() != null) {
 
             console.log('Error Code: ' + response.getTransactionResponse().getErrors().getError()[0].getErrorCode());
             console.log('Error message: ' + response.getTransactionResponse().getErrors().getError()[0].getErrorText());
         }
-        else
-        {
+        else {
             console.log('Error Code: ' + response.getMessages().getMessage()[0].getCode());
             console.log('Error message: ' + response.getMessages().getMessage()[0].getText());
         }

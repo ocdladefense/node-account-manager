@@ -21,11 +21,13 @@ export default function chargeCreditCard(order, card) {
 
 
 
+    const contact = order.getBillToContact();
+
     const customerProfile = new APIContracts.CustomerDataType();
-    customerProfile.setEmail(order.BillToContact.Email);
-    if (order.BillToContact.Id)
-    {
-        customerProfile.setId(order.BillToContact.Id);
+    customerProfile.setEmail(contact.Email);
+
+    if (contact.Id) {
+        customerProfile.setId(contact.Id);
     }
 
 
@@ -47,12 +49,12 @@ export default function chargeCreditCard(order, card) {
     paymentType.setCreditCard(creditCard);
 
     var orderDetails = new APIContracts.OrderType();
-    orderDetails.setInvoiceNumber(order.OrderNumber);
+    orderDetails.setInvoiceNumber(order.getOrderNumber());
     orderDetails.setDescription(order.getDescription());
 
     var billTo = new APIContracts.CustomerAddressType();
-    billTo.setFirstName(order.FirstName);
-    billTo.setLastName(order.LastName);
+    billTo.setFirstName(order.getBillToContact().FirstName);
+    billTo.setLastName(order.getBillToContact().LastName);
     // billTo.setCompany('Souveniropolis');
     // billTo.setAddress('14 Main Street');
     // billTo.setCity('Pecan Springs');
@@ -75,7 +77,7 @@ export default function chargeCreditCard(order, card) {
 
     // finding a new home for this code, but leaving it here for now
     var lineItems = new APIContracts.ArrayOfLineItem();
-    lineItems.setLineItem(Order.toAuthNetLineItems(order.lineItems, APIContracts));
+    lineItems.setLineItem(Order.toAuthNetLineItems(order.getLineItems(), APIContracts));
 
 
     var body = new APIContracts.TransactionRequestType();
@@ -84,7 +86,7 @@ export default function chargeCreditCard(order, card) {
     body.setCustomer(customerProfile);
     body.setProfile(customerProfileConfig);
     body.setPayment(paymentType);
-    body.setAmount(order.Amount);
+    body.setAmount(order.getTotalAmount());
     body.setLineItems(lineItems);
     body.setBillTo(billTo);
     body.setTransactionSettings(configs);
@@ -102,8 +104,7 @@ export default function chargeCreditCard(order, card) {
 
             var resp = ctrl.getResponse();
 
-            if (resp != null)
-            {
+            if (resp != null) {
                 var response = new APIContracts.CreateTransactionResponse(resp);
 
                 console.log(JSON.stringify(response, null, 2));
@@ -111,8 +112,7 @@ export default function chargeCreditCard(order, card) {
                 resolve(response);
             }
 
-            else
-            {
+            else {
                 reject(new Error('Failed to create transaction'));
             }
 
