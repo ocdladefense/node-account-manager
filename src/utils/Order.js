@@ -1,4 +1,8 @@
-const DEFAULT_POSTING_ENTITY = "Invoice";
+import SObject from './SObject.js';
+
+const POSTING_ENTITY_INVOICE = "Invoice";
+const POSTING_ENTITY_RECEIPT = "Receipt";
+const DEFAULT_POSTING_ENTITY = POSTING_ENTITY_INVOICE;
 const DEFAULT_ORDER_ORIGIN = "Test Order";
 const PAYMENT_METHOD_INVOICE = "invoice";
 
@@ -6,131 +10,121 @@ const PAYMENT_METHOD_INVOICE = "invoice";
 
 
 
-export default class Order {
+export default class Order extends SObject {
 
 
-    accountId;
+    AccountId;
 
-    contactId;
+    Contact__c;
 
-    lines = [];
+    OrderItems = [];
 
-    pricebookEntries = null;
+    PaymentMethodId = null;
 
-    paymentMethodId = null;
+    Pricebook2Id = null;
 
-    pricebook2Id = null;
+    Status = "Draft";
 
-    status = "Draft";
+    Id;
 
-    orderId;
+    TotalAmount;
 
-    totalAmount;
-
-    billToContact = {};
+    BillToContact = {};
 
 
 
 
     constructor(accountId, contactId) {
-        this.accountId = accountId;
-        this.contactId = contactId;
-        this.lines = [];
+        super();
+        this.AccountId = accountId;
+        this.Contact__c = contactId;
     }
 
 
+    getId() {
+        return this.Id;
+    }
+
+    refresh(orderInsert) {
+        this.Id = orderInsert.Id;
+        this.OrderNumber = orderInsert.OrderNumber;
+        this.BillToContact = {
+            Id: orderInsert.BillToContactId,
+            FirstName: orderInsert.BillToContact.FirstName,
+            LastName: orderInsert.BillToContact.LastName,
+            Email: orderInsert.BillToContact.Email
+        };
+        this.TotalAmount = orderInsert.TotalAmount;
+    }
 
 
 
 
     // Prepare the body of the composite request for INSERTING this object.
-    toBody() {
+    toSObject() {
 
-
-
-        let order = {
-            AccountId: this.accountId,
+        const SObject = {
+            AccountId: this.AccountId,
             EffectiveDate: new Date().toISOString().split('T')[0],
-            Status: "Draft",
-            Pricebook2Id: this.pricebook2Id,
-            BillToContactId: this.contactId,
+            Status: this.Status,
+            Pricebook2Id: this.Pricebook2Id,
+            BillToContactId: this.Contact__c,
             PostingEntity__c: DEFAULT_POSTING_ENTITY,
-            Origin__c: DEFAULT_ORDER_ORIGIN
+            Origin__c: DEFAULT_ORDER_ORIGIN,
         };
 
+        return SObject;
+    }
 
+    toTree() {
+        return { ...this.toSObject(), OrderItems: this.getOrderItems().map(item => item.toSObject()) }
+    }
 
-        let lines = this.toOrderItems();
-
-        order.OrderItems = {
-            records: lines.map((line, index) => ({
-                attributes: { type: "OrderItem", referenceId: "refItem" + (index + 1) },
-                ...line
-            }))
-        };
-
-        return {
-            records: [{ attributes: { type: "Order", referenceId: "refOrder1" }, ...order }]
-        };
+    getAttributes() {
+        return { type: "Order" };
     }
 
 
     getStatus() {
-        return this.status;
+        return this.Status;
     }
 
 
 
     setPaymentMethod(paymentMethodId) {
-        this.paymentMethodId = paymentMethodId;
+        this.PaymentMethodId = paymentMethodId;
 
-        if (this.paymentMethodId == PAYMENT_METHOD_INVOICE)
+        if (this.PaymentMethodId == PAYMENT_METHOD_INVOICE)
         {
-            this.postingEntity = "Invoice";
+            this.PostingEntity__c = POSTING_ENTITY_INVOICE;
         } else
         {
-            this.postingEntity = "Receipt";
+            this.PostingEntity__c = POSTING_ENTITY_RECEIPT;
         }
     }
 
 
     setPricebook2Id(standardPricebookId) {
-        this.pricebook2Id = standardPricebookId;
+        this.Pricebook2Id = standardPricebookId;
     }
 
 
     addLines(orderLines) {
-        this.lines = this.lines || [];
-        this.lines.push(...orderLines);
+        this.OrderItems.push(...orderLines);
+    }
+
+    getOrderItems() {
+        return this.OrderItems || [];
     }
 
 
 
-    setPricebookEntries(pricebookEntries) {
-        this.pricebookEntries = pricebookEntries;
-    }
 
 
-    toOrderItems() {
-
-        return this.lines.map(line => {
-            const pricebookEntry = this.pricebookEntries.get(line.productId);
-
-            return {
-                PricebookEntryId: pricebookEntry.Id,
-                Quantity: 1,
-                UnitPrice: line.UnitPrice,
-                Contact__c: line.contactId,
-                Description: pricebookEntry.Product2.ClickpdxCatalog__LineDescription__c
-            };
-        });
-
-    }
-
-    getOescription() {
+    getDescription() {
         const productQuantities = new Map();
 
-        for (const line of this.lines)
+        for (const line of this.getOrderItems())
         {
             const quantity = productQuantities.get(line.name) ?? 0;
             productQuantities.set(line.name, quantity + line.quantity);
@@ -147,45 +141,13 @@ export default class Order {
 
 
 
-    static toAuthNetLineItems(orderLines, APIContracts) {
-        const itemList = orderLines.map(line => {
-            const item = new APIContracts.LineItemType();
-
-            item.setItemId(line.id);
-            item.setName(line.name.slice(0, 31));
-            item.setDescription((line.description ?? "").slice(0, 255));
-            item.setQuantity(line.quantity);
-            item.setUnitPrice(line.unitPrice);
-
-            return item;
-        });
-
-        return itemList;
-    }
-
-
-    getLineItems() {
-        return Object.values(this.lines).map(line => {
-            const product = this.pricebookEntries.get(line.productId).Product2;
-
-            return {
-                id: line.productId,
-                quantity: 1,
-                unitPrice: line.UnitPrice,
-                name: product.Name,
-                description: product.ClickpdxCatalog__LineDescription__c
-            };
-        })
-    }
-
-
 
 
     extract(prop) {
 
         let vals = [];
 
-        for (let orderLine of this.lines)
+        for (let orderLine of this.OrderItems)
         {
             vals.push(orderLine[prop]);
         }
@@ -196,7 +158,24 @@ export default class Order {
 
 
     isCreditCard() {
-        return Order.isCreditCardOrder(this.paymentMethodId);
+        return Order.isCreditCardOrder(this.PaymentMethodId);
+    }
+
+
+    static toAuthNetLineItems(orderLines, APIContracts) {
+        const itemList = orderLines.map(line => {
+            const item = new APIContracts.LineItemType();
+
+            item.setItemId(line.Id);
+            item.setName(line.Name.slice(0, 31));
+            item.setDescription((line.Description ?? "").slice(0, 255));
+            item.setQuantity(line.Quantity);
+            item.setUnitPrice(line.UnitPrice);
+
+            return item;
+        });
+
+        return itemList;
     }
 
 
@@ -205,14 +184,12 @@ export default class Order {
     }
 
 
-    async getOrderInfo() {
-        const soql = `SELECT Id, OrderNumber, TotalAmount FROM Order WHERE Id = '${this.orderId}'`;
-        const resp = await client.query(soql);
-
-        return resp.records?.[0];
-    }
-
 }
+
+
+
+
+
 
 
 
@@ -246,21 +223,4 @@ export function getOrderTotal(orderLines) {
 
 
 
-
-
-export async function updateOrderStatus(orderId, response) {
-    // For invoices Status will be Activated;
-    // For all others, Status will be Posted Payment.
-
-    const updateResp = await client.update("Order", { Id: orderId, Activate__c: true });
-    // const updatedOrderResult = await updateResp.json();
-
-
-    console.log("updateResp:", updateResp.status);
-
-    if (!updateResp.ok)
-    {
-        throw new Error(`Failed to update Salesforce Order. Status: ${updateResp.status}`);
-    }
-}
 
