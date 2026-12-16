@@ -53,7 +53,7 @@ export default class OrderSubmissionContext {
 
     hydrate(order) {
 
-        let lines = order.getOrderItems().map(line => {
+        let lines = order.getOrderItems().forEach(line => {
             const entry = this.entries.get(line.Product2Id);
             line.putAll({
                 PricebookEntryId: entry.Id,
@@ -62,10 +62,8 @@ export default class OrderSubmissionContext {
                 Quantity: 1.0,
                 UnitPrice: entry.UnitPrice
             });
-            return line;
         });
 
-        order.addLines(lines);
     }
 
 
