@@ -10,7 +10,7 @@ const AUTHORIZE_NET_TRANSACTION_KEY = process.env.AUTHORIZE_NET_TRANSACTION_KEY;
 
 
 
-export default function chargeCreditCard(order, card) {
+export default function chargeCreditCard(order, card, createProfile = true) {
     var credentials = new APIContracts.MerchantAuthenticationType();
     credentials.setName(AUTHORIZE_NET_API_LOGIN_ID);
     credentials.setTransactionKey(AUTHORIZE_NET_TRANSACTION_KEY);
@@ -37,19 +37,14 @@ export default function chargeCreditCard(order, card) {
     creditCard.setCardCode(card.getCardCode());
 
 
-
-
-    // Tell Authorize.Net to create a CIM profile from this transaction
-    const customerProfileConfig = new APIContracts.CustomerProfilePaymentType();
-    customerProfileConfig.setCreateProfile(true);
-
-
     var paymentType = new APIContracts.PaymentType();
     paymentType.setCreditCard(creditCard);
+
 
     var orderDetails = new APIContracts.OrderType();
     orderDetails.setInvoiceNumber(order.OrderNumber);
     orderDetails.setDescription(order.getDescription());
+
 
     var billTo = new APIContracts.CustomerAddressType();
     billTo.setFirstName(order.FirstName);
@@ -66,9 +61,11 @@ export default function chargeCreditCard(order, card) {
     config1.setSettingName('duplicateWindow');
     config1.setSettingValue('120');
 
+
     var config2 = new APIContracts.SettingType();
     config2.setSettingName('recurringBilling');
     config2.setSettingValue('false');
+
 
     var configs = new APIContracts.ArrayOfSetting();
     configs.setSetting([config1, config2]);
@@ -83,7 +80,13 @@ export default function chargeCreditCard(order, card) {
     body.setTransactionType(APIContracts.TransactionTypeEnum.AUTHCAPTURETRANSACTION);
     body.setOrder(orderDetails);
     body.setCustomer(customerProfile);
-    body.setProfile(customerProfileConfig);
+
+    if (createProfile) {
+        const customerProfileConfig = new APIContracts.CustomerProfilePaymentType();
+        customerProfileConfig.setCreateProfile(true);
+        body.setProfile(customerProfileConfig);
+    }
+
     body.setPayment(paymentType);
     body.setAmount(order.TotalAmount);
     body.setLineItems(lineItems);
