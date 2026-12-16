@@ -23,7 +23,8 @@ export default function chargeCreditCard(order, card, createProfile = true) {
 
     const customerProfile = new APIContracts.CustomerDataType();
     customerProfile.setEmail(order.BillToContact.Email);
-    if (order.BillToContact.Id) {
+    if (order.BillToContact.Id)
+    {
         customerProfile.setId(order.BillToContact.Id);
     }
     // errors expected, 
@@ -81,7 +82,8 @@ export default function chargeCreditCard(order, card, createProfile = true) {
     body.setOrder(orderDetails);
     body.setCustomer(customerProfile);
 
-    if (createProfile) {
+    if (createProfile)
+    {
         const customerProfileConfig = new APIContracts.CustomerProfilePaymentType();
         customerProfileConfig.setCreateProfile(true);
         body.setProfile(customerProfileConfig);
@@ -89,7 +91,7 @@ export default function chargeCreditCard(order, card, createProfile = true) {
 
     body.setPayment(paymentType);
     body.setAmount(order.TotalAmount);
-    body.setLineItems(lineItems);
+    // body.setLineItems(lineItems);
     body.setBillTo(billTo);
     body.setTransactionSettings(configs);
 
@@ -106,7 +108,8 @@ export default function chargeCreditCard(order, card, createProfile = true) {
 
             var resp = ctrl.getResponse();
 
-            if (resp != null) {
+            if (resp != null)
+            {
                 var response = new APIContracts.CreateTransactionResponse(resp);
 
                 console.log(JSON.stringify(response, null, 2));
@@ -114,7 +117,8 @@ export default function chargeCreditCard(order, card, createProfile = true) {
                 resolve(response);
             }
 
-            else {
+            else
+            {
                 reject(new Error('Failed to create transaction'));
             }
 
@@ -130,29 +134,36 @@ function parseTransactionResponse(response) {
 
 
 
-    if (response.getMessages().getResultCode() == APIContracts.MessageTypeEnum.OK) {
-        if (response.getTransactionResponse().getMessages() != null) {
+    if (response.getMessages().getResultCode() == APIContracts.MessageTypeEnum.OK)
+    {
+        if (response.getTransactionResponse().getMessages() != null)
+        {
             console.log('Successfully created transaction with Transaction ID: ' + response.getTransactionResponse().getTransId());
             console.log('Response Code: ' + response.getTransactionResponse().getResponseCode());
             console.log('Message Code: ' + response.getTransactionResponse().getMessages().getMessage()[0].getCode());
             console.log('Description: ' + response.getTransactionResponse().getMessages().getMessage()[0].getDescription());
         }
-        else {
+        else
+        {
             console.log('Failed Transaction.');
-            if (response.getTransactionResponse().getErrors() != null) {
+            if (response.getTransactionResponse().getErrors() != null)
+            {
                 console.log('Error Code: ' + response.getTransactionResponse().getErrors().getError()[0].getErrorCode());
                 console.log('Error message: ' + response.getTransactionResponse().getErrors().getError()[0].getErrorText());
             }
         }
     }
-    else {
+    else
+    {
         console.log('Failed Transaction. ');
-        if (response.getTransactionResponse() != null && response.getTransactionResponse().getErrors() != null) {
+        if (response.getTransactionResponse() != null && response.getTransactionResponse().getErrors() != null)
+        {
 
             console.log('Error Code: ' + response.getTransactionResponse().getErrors().getError()[0].getErrorCode());
             console.log('Error message: ' + response.getTransactionResponse().getErrors().getError()[0].getErrorText());
         }
-        else {
+        else
+        {
             console.log('Error Code: ' + response.getMessages().getMessage()[0].getCode());
             console.log('Error message: ' + response.getMessages().getMessage()[0].getText());
         }
