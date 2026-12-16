@@ -76,7 +76,7 @@ export default function chargeCreditCard(order, card) {
 
     // finding a new home for this code, but leaving it here for now
     var lineItems = new APIContracts.ArrayOfLineItem();
-    lineItems.setLineItem(Order.toAuthNetLineItems(order.lineItems, APIContracts));
+    lineItems.setLineItem(Order.toAuthNetLineItems(order.getOrderItems(), APIContracts));
 
 
     var body = new APIContracts.TransactionRequestType();
@@ -85,7 +85,7 @@ export default function chargeCreditCard(order, card) {
     body.setCustomer(customerProfile);
     body.setProfile(customerProfileConfig);
     body.setPayment(paymentType);
-    body.setAmount(order.Amount);
+    body.setAmount(order.TotalAmount);
     body.setLineItems(lineItems);
     body.setBillTo(billTo);
     body.setTransactionSettings(configs);

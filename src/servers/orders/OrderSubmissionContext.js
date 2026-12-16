@@ -40,8 +40,7 @@ export default class OrderSubmissionContext {
         const { records: pricebookEntries } = await this.client.query(query);
 
 
-        for (const entry of pricebookEntries)
-        {
+        for (const entry of pricebookEntries) {
             this.entries.set(entry.Product2Id, entry);
         }
 
@@ -58,6 +57,7 @@ export default class OrderSubmissionContext {
             const entry = this.entries.get(line.Product2Id);
             line.putAll({
                 PricebookEntryId: entry.Id,
+                Name: entry.Product2.Name,
                 Description: entry.Product2.ClickpdxCatalog__LineDescription__c,
                 Quantity: 1.0,
                 UnitPrice: entry.UnitPrice
