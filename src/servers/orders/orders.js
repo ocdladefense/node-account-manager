@@ -4,7 +4,7 @@ import CompositeRequest from '@ocdla/salesforce/request/CompositeRequest.js';
 import QueryRequest from '@ocdla/salesforce/request/QueryRequest.js';
 import SObjectRequest from '@ocdla/salesforce/request/SObjectRequest.js';
 import SObjectsRequest from '@ocdla/salesforce/request/SObjectsRequest.js';
-import chargeCreditCard from './charge.js';
+import chargeCreditCard, { parseTransactionResponse } from './charge.js';
 import Order from "@ocdla/salesforce/SObject/Order.js";
 import OrderSubmissionContext from "./OrderSubmissionContext.js";
 import OrderItem from "@ocdla/salesforce/SObject/OrderItem.js";
@@ -121,64 +121,23 @@ router.post("/orders", async (req, res) => {
 
 
 
-        ({ transId, customerProfileId, paymentProfileId } = await chargeCreditCard(order, card, createProfile).then((resp) => {
-            let txResp = resp.getTransactionResponse();
-            const profileResp = resp.getProfileResponse();
-            console.dir(resp, { depth: null });
+        const response = await chargeCreditCard(order, card, createProfile);
 
-
-            if (!txResp || String(txResp.getResponseCode()) !== "1") {
-                throw new Error("Payment was not approved.");
-            }
-
-            let transId = txResp.getTransId();
-            let customerProfileId = existingCustomerProfileId ?? profileResp?.getCustomerProfileId();
-            // part of teh contact object in salesforce
-            let paymentProfileId = profileResp?.getCustomerPaymentProfileIdList()?.getNumericString()?.[0];
-            // this is what let's us store customer payment information securely in Authorize.net, and reference it later for future transactions.
-
-
-
-            const txMessage = txResp.messages?.message?.[0];
-
-            paymentInfo = {
-                TransactionResponseCode: txResp.getResponseCode(),
-                TransactionResponseAuthorizationCode: txResp.getAuthCode(),
-                TransactionResponseId: transId,
-                TransactionResponseMessageCode: txMessage?.code,
-                TransactionResponseDescription: txMessage?.description,
-                AuthorizeDotNetCustomerProfileId__c: customerProfileId,
-                OrderNumber: order.OrderNumber,
-                OrderSummary: "",
-                ApiEndpointName: "ApiEndpointSandbox"
-            };
-
-            return { transId, customerProfileId, paymentProfileId };
-            // Now we need to save the transactionId to the order in Salesforce, and activate the order.
-        }));
+        ({ transId, customerProfileId, paymentProfileId, paymentInfo } =
+            parseTransactionResponse(response, order, existingCustomerProfileId));
 
         const saveCard = true; // Temporary for testing cus we obviously don't want to save the card information unless the customer has agreed to it.
 
         if (saveCard && existingCustomerProfileId && !paymentProfileId) {
             try {
-                const result = await savePaymentProfile(
+                paymentProfileId = await savePaymentProfile(
                     existingCustomerProfileId,
                     transId
                 );
-
-                if (result.messages?.resultCode === "Ok") {
-                    paymentProfileId = result.customerPaymentProfileIdList?.[0];
-
-                    console.log("Saved Payment Profile ID:", paymentProfileId);
-                } else {
-                    console.warn("Payment profile was not saved:", result.messages);
-                }
-            } catch (error) {
+            } catch {
                 console.warn("Payment approved, but profile could not be saved.");
             }
         }
-
-
     }
 
 

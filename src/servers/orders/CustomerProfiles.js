@@ -24,7 +24,15 @@ export async function savePaymentProfile(customerProfileId, transId) {
         }
     );
 
-    return await response.json();
+    const result = await response.json();
+
+    if (result.messages?.resultCode === "Ok") {
+        return result.customerPaymentProfileIdList?.[0];
+    }
+
+    console.warn("Payment profile was not saved:", result.messages);
+
+    return null;
 }
 
 
