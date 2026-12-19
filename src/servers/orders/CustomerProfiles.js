@@ -32,7 +32,6 @@ export async function savePaymentProfile(customerProfileId, transId) {
 
 
 
-
 export async function getCustomerProfile(contactId) {
 
     const response = await fetch(
@@ -55,4 +54,28 @@ export async function getCustomerProfile(contactId) {
     );
 
     return await response.json();
+}
+
+
+
+
+
+export async function findCustomerProfileId(contactId) {
+
+    const result = await getCustomerProfile(contactId);
+
+    if (result.messages.resultCode === "Ok") {
+
+        if (result.profile?.merchantCustomerId !== contactId) {
+            throw new Error("Customer profile does not match billing contact.");
+        }
+
+        return result.profile.customerProfileId;
+    }
+
+    if (result.messages.message[0].code === "E00040") {
+        return null;
+    }
+
+    throw new Error("Unable to retrieve customer profile.");
 }

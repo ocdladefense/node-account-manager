@@ -9,7 +9,7 @@ import Order from "@ocdla/salesforce/SObject/Order.js";
 import OrderSubmissionContext from "./OrderSubmissionContext.js";
 import OrderItem from "@ocdla/salesforce/SObject/OrderItem.js";
 import CreditCard from "./CreditCard.js";
-import { getCustomerProfile, savePaymentProfile } from "./CustomerProfiles.js";
+import { findCustomerProfileId, savePaymentProfile } from "./CustomerProfiles.js";
 
 
 const router = express.Router();
@@ -46,8 +46,7 @@ router.post("/orders", async (req, res) => {
 
 
     // Construct credit card using client-supplied information
-    if (Order.isCreditCardOrder(paymentMethodId))
-    {
+    if (Order.isCreditCardOrder(paymentMethodId)) {
         card = new CreditCard(
             creditCard.cardNumber,
             creditCard.expirationDate,
@@ -113,27 +112,8 @@ router.post("/orders", async (req, res) => {
     console.dir(order, { depth: null });
 
 
-    if (order.isCreditCard())
-    {
-
-        const profileResult = await getCustomerProfile(order.BillToContact.Id);
-
-        let existingCustomerProfileId = null;
-
-        if (profileResult.messages.resultCode === "Ok")
-        {
-
-            if (profileResult.profile?.merchantCustomerId !== order.BillToContact.Id)
-            {
-                throw new Error("Customer profile does not match billing contact.");
-            }
-
-            existingCustomerProfileId = profileResult.profile.customerProfileId;
-
-        } else if (profileResult.messages.message[0].code !== "E00040")
-        {
-            throw new Error("Unable to retrieve customer profile.");
-        }
+    if (order.isCreditCard()) {
+        const existingCustomerProfileId = await findCustomerProfileId(order.BillToContact.Id);
 
         console.log("Existing Customer Profile ID:", existingCustomerProfileId);
 
@@ -147,8 +127,7 @@ router.post("/orders", async (req, res) => {
             console.dir(resp, { depth: null });
 
 
-            if (!txResp || String(txResp.getResponseCode()) !== "1")
-            {
+            if (!txResp || String(txResp.getResponseCode()) !== "1") {
                 throw new Error("Payment was not approved.");
             }
 
@@ -180,26 +159,21 @@ router.post("/orders", async (req, res) => {
 
         const saveCard = true; // Temporary for testing cus we obviously don't want to save the card information unless the customer has agreed to it.
 
-        if (saveCard && existingCustomerProfileId && !paymentProfileId)
-        {
-            try
-            {
+        if (saveCard && existingCustomerProfileId && !paymentProfileId) {
+            try {
                 const result = await savePaymentProfile(
                     existingCustomerProfileId,
                     transId
                 );
 
-                if (result.messages?.resultCode === "Ok")
-                {
+                if (result.messages?.resultCode === "Ok") {
                     paymentProfileId = result.customerPaymentProfileIdList?.[0];
 
                     console.log("Saved Payment Profile ID:", paymentProfileId);
-                } else
-                {
+                } else {
                     console.warn("Payment profile was not saved:", result.messages);
                 }
-            } catch (error)
-            {
+            } catch (error) {
                 console.warn("Payment approved, but profile could not be saved.");
             }
         }
@@ -215,42 +189,35 @@ router.post("/orders", async (req, res) => {
         Activate__c: true
     };
 
-    if (paymentInfo)
-    {
+    if (paymentInfo) {
         orderUpdate.Payment_Info__c = JSON.stringify(paymentInfo);
     }
 
     let updateResp = await client.update("Order", orderUpdate);
 
 
-    if (updateResp.ok && customerProfileId)
-    {
+    if (updateResp.ok && customerProfileId) {
 
         const storedProfileId =
             orderInsert.BillToContact?.AuthorizeDotNetCustomerProfileId__c;
 
-        if (!storedProfileId)
-        {
+        if (!storedProfileId) {
 
-            try
-            {
+            try {
                 const contactUpdate = await client.update("Contact", {
                     Id: order.BillToContact.Id,
                     AuthorizeDotNetCustomerProfileId__c: customerProfileId
                 });
 
                 console.log("Contact update status:", contactUpdate.status);
-                if (!contactUpdate.ok)
-                {
+                if (!contactUpdate.ok) {
                     console.log("Contact update error:", await contactUpdate.json());
                 }
-            } catch
-            {
+            } catch {
                 console.warn("Unable to save customer profile ID to Contact.");
             }
 
-        } else if (String(storedProfileId) !== String(customerProfileId))
-        {
+        } else if (String(storedProfileId) !== String(customerProfileId)) {
 
             console.warn("Contact has a different customer profile ID.");
 
