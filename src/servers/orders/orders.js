@@ -4,12 +4,12 @@ import CompositeRequest from '@ocdla/salesforce/request/CompositeRequest.js';
 import QueryRequest from '@ocdla/salesforce/request/QueryRequest.js';
 import SObjectRequest from '@ocdla/salesforce/request/SObjectRequest.js';
 import SObjectsRequest from '@ocdla/salesforce/request/SObjectsRequest.js';
-import chargeCreditCard, { parseTransactionResponse } from './charge.js';
 import Order from "@ocdla/salesforce/SObject/Order.js";
 import OrderSubmissionContext from "./OrderSubmissionContext.js";
 import OrderItem from "@ocdla/salesforce/SObject/OrderItem.js";
 import CreditCard from "./CreditCard.js";
-import { findCustomerProfileId, savePaymentProfile } from "./CustomerProfiles.js";
+
+import { processCreditCardPayment } from "./charge.js";
 
 
 const router = express.Router();
@@ -113,31 +113,8 @@ router.post("/orders", async (req, res) => {
 
 
     if (order.isCreditCard()) {
-        const existingCustomerProfileId = await findCustomerProfileId(order.BillToContact.Id);
-
-        console.log("Existing Customer Profile ID:", existingCustomerProfileId);
-
-        const createProfile = !existingCustomerProfileId;
-
-
-
-        const response = await chargeCreditCard(order, card, createProfile);
-
         ({ transId, customerProfileId, paymentProfileId, paymentInfo } =
-            parseTransactionResponse(response, order, existingCustomerProfileId));
-
-        const saveCard = true; // Temporary for testing cus we obviously don't want to save the card information unless the customer has agreed to it.
-
-        if (saveCard && existingCustomerProfileId && !paymentProfileId) {
-            try {
-                paymentProfileId = await savePaymentProfile(
-                    existingCustomerProfileId,
-                    transId
-                );
-            } catch {
-                console.warn("Payment approved, but profile could not be saved.");
-            }
-        }
+            await processCreditCardPayment(order, card));
     }
 
 

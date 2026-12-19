@@ -1,5 +1,6 @@
 import AuthorizeNet from 'authorizenet';
 import Order from "@ocdla/salesforce/SObject/Order.js";
+import { findCustomerProfileId, savePaymentProfile } from "./CustomerProfiles.js";
 
 
 const { APIContracts, APIControllers } = AuthorizeNet;
@@ -14,11 +15,6 @@ export default function chargeCreditCard(order, card, createProfile = true) {
     var credentials = new APIContracts.MerchantAuthenticationType();
     credentials.setName(AUTHORIZE_NET_API_LOGIN_ID);
     credentials.setTransactionKey(AUTHORIZE_NET_TRANSACTION_KEY);
-
-
-
-
-
 
 
     const customerProfile = new APIContracts.CustomerDataType();
@@ -158,4 +154,36 @@ export function parseTransactionResponse(response, order, existingCustomerProfil
     };
 
     return { transId, customerProfileId, paymentProfileId, paymentInfo };
+}
+
+
+export async function processCreditCardPayment(order, card) {
+
+    const existingCustomerProfileId =
+        await findCustomerProfileId(order.BillToContact.Id);
+
+    const createProfile = !existingCustomerProfileId;
+
+    const response = await chargeCreditCard(order, card, createProfile);
+
+    const payment = parseTransactionResponse(
+        response,
+        order,
+        existingCustomerProfileId
+    );
+
+    const saveCard = true; // Temporary for sandbox testing
+
+    if (saveCard && existingCustomerProfileId && !payment.paymentProfileId) {
+        try {
+            payment.paymentProfileId = await savePaymentProfile(
+                existingCustomerProfileId,
+                payment.transId
+            );
+        } catch {
+            console.warn("Payment approved, but profile could not be saved.");
+        }
+    }
+
+    return payment;
 }
