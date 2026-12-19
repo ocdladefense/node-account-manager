@@ -35,6 +35,9 @@ _Note: Unless otherwise stated, these installation commands must be run in the p
 ### Webpack server environment:
 1. Preview the base website using <code>npm run watch</code>.
 
+The standalone OCDLA homepage mockup is available at `/home.html` after a build.
+Its navigation is visual only.
+
 ### Start Webpack and Express server with VSCode tasks
 tasks can be created or edited in the .vscode/tasks.json file.
 The "dev" task is the default build task. To run the "dev" task...

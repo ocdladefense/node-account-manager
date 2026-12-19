@@ -24,7 +24,8 @@ export default env => {
         entry: {
             app: path.resolve(__dirname, "./src/client/index.js"),
             map: path.resolve(__dirname, "./src/client/map.js"),
-            test: path.resolve(__dirname, "./src/client/index-test.js")
+            test: path.resolve(__dirname, "./src/client/index-test.js"),
+            home: path.resolve(__dirname, "./src/client/home.js")
         },
         optimization: {
             splitChunks: {
@@ -113,7 +114,7 @@ export default env => {
                 },
                 {
                     test: /\.html$/i,
-                    exclude: [path.resolve(__dirname, "src/pages/index.html"), path.resolve(__dirname, "src/pages/map.html")],
+                    exclude: [path.resolve(__dirname, "src/pages/index.html"), path.resolve(__dirname, "src/pages/map.html"), path.resolve(__dirname, "src/pages/home.html")],
                     loader: "asset/source"
                 }
             ]
@@ -130,6 +131,12 @@ export default env => {
                 chunks: ["map"],
                 inject: "body",
                 filename: "map.html"
+            }),
+            new HtmlWebpackPlugin({
+                template: path.resolve(__dirname, "./src/pages/home.html"),
+                chunks: ["home"],
+                inject: "body",
+                filename: "home.html"
             }),
             new webpack.DefinePlugin({
                 'process.env.SF_ACCOUNT_ID': JSON.stringify(process.env.SF_ACCOUNT_ID),
