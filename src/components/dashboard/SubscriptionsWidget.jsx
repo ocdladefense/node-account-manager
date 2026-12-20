@@ -1,8 +1,8 @@
 import { useState, useEffect, Pressable } from 'react';
 import { useOutletContext } from "react-router-dom";
 import { getCookie } from '@ocdla/salesforce/CookieUtils';
-import { CautionButton } from '../ui/Button';
-import Button from "../ui/Button";
+import { CautionButton } from '../ux/Button';
+import Button from "../ux/Button";
 
 export function SubscriptionsWidget({ subscribeHandler }){
     const [subs, setSubs] = useState([]);

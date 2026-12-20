@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { getCookie } from "@ocdla/salesforce/CookieUtils";
-import { CautionButton } from "../ui/Button"
+import { CautionButton } from "../ux/Button"
 import { deleteFile } from "../ui/form/FileUpload.jsx";
 import { useToast, NewToast } from "../ui/notifications/ToastService.jsx";
 

@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { useOutletContext } from "react-router-dom";
 import { useToast } from "../notifications/ToastService";
-import { CautionButton } from "../Button";
+import { CautionButton } from "../../ux/Button";
 import { MdDescription } from "react-icons/md";
 
 const SERVER_PORT = process.env.PORT;

@@ -6,7 +6,7 @@ import { getContactQuery } from "./query.js";
 import PickList from "../ui/form/PickList.jsx";
 import TextInput from "../ui/form/TextInput.jsx";
 import CheckBox from "../ui/form/CheckBox.jsx";
-import Button from "../ui/Button.jsx";
+import Button from "../ux/Button.jsx";
 // import Actions from "../ui/Actions.jsx";
 // import { FileUpload, uploadFileToServer } from "../ui/form/FileUpload.jsx";
 import { useToast, NewToast } from "../ui/notifications/ToastService.jsx";
@@ -202,7 +202,7 @@ export default function ContactForm() {
                         {/* Opt Ins */}
                         <fieldset className="border rounded p-4 mb-6">
                             <legend className="text-lg font-semibold">Legislative Advocacy</legend>
-                            <p>Click the checkbox, below, if you do not wish to receive legislative advocacy communications specific to your legislative districts.</p>
+                            <p>Click the checkbox, below, if you <i>do not</i> wish to receive legislative advocacy communications specific to your legislative districts.</p>
                             <div className="mb-4">
                                 <CheckBox label="Legislative Opt Out" name="LegislativeAdvocacyOptOut__c" defaultValue={contact.LegislativeAdvocacyOptOut__c} />
                             </div>

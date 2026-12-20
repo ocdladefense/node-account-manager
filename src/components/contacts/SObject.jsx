@@ -1,6 +1,6 @@
 import { Outlet, useOutletContext } from "react-router-dom";
 import { useState, useEffect } from "react";
-// import { getContactQuery, fetchPicklistValues } from "./query.js";
+
 
 let picklistValues = {
     salutation: [],
@@ -32,7 +32,7 @@ class MetaData {
     }
 }
 
-export default function SObject() {
+export default function SObject({ type }) {
 
     const { client } = useOutletContext();
 
@@ -40,7 +40,7 @@ export default function SObject() {
 
     useEffect(() => {
         const fetchMetadata = async () => {
-            const metadata = await client.queryObjectMetadata("Contact");
+            const metadata = await client.queryObjectMetadata(type);
             const data = new MetaData(metadata);
             setMetadata(data);
             console.log("metadata:", metadata);

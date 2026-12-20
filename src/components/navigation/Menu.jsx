@@ -56,7 +56,7 @@ export default function Menu() {
 
 
                     <li>
-                        <a href="/contact" className={`p-2 font-semibold  ${currentPath.match(routePatterns.contact) ? active : ''}`}>
+                        <a href="/profile" className={`p-2 font-semibold  ${currentPath.match(routePatterns.contact) ? active : ''}`}>
                             <VscAccount />
                             Profile
                         </a>

@@ -2,9 +2,9 @@ import { useParams, useNavigate, useOutletContext } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { getJobsQuery } from "./JobsQuery";
 import { compareSFId } from "./jobUtils";
-import Button from "../ui/Button.jsx";
-import { BackButton } from "../ui/Button.jsx";
-import DateDisplay from "../ui/DateDisplay.jsx";
+import Button from "../ux/Button.jsx";
+import { BackButton } from "../ux/Button.jsx";
+import DateDisplay from "../ui/formatters/DateDisplay.jsx";
 import { getCookie } from "@ocdla/salesforce/CookieUtils.js";
 
 export default function Job() {

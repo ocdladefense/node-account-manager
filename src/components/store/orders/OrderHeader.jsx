@@ -1,4 +1,4 @@
-import DateDisplay from "../ui/DateDisplay";
+import DateDisplay from "../../ui/formatters/DateDisplay";
 
 const getStatusColor = (status) => {
     return status === 'Activated' || status === 'Posted Payment' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';

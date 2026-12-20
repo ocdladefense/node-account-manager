@@ -1,5 +1,5 @@
-import DateDisplay from "./DateDisplay.jsx";
-import { ButtonSmall } from "./Button.jsx";
+import DateDisplay from "../formatters/DateDisplay.jsx";
+import { ButtonSmall } from "../../ux/Button.jsx";
 
 export default function EventCard({ event, registerHandler }) {
 

@@ -6,7 +6,7 @@ import SalesforceRestApi from '@ocdla/salesforce/SalesforceRestApi.js';
 import { getCookie } from '@ocdla/salesforce/CookieUtils.js';
 import Menu from './navigation/Menu.jsx';
 import ToastProvider from "./ui/notifications/ToastProvider";
-import LoginPrompt from './ui/LoginPrompt.jsx';
+import LoginPrompt from './LoginPrompt.jsx';
 import faviconUrl from '../images/logos/favicon.png';
 
 

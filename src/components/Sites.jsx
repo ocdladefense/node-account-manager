@@ -1,5 +1,5 @@
-import useModal from '../hooks/useModal.js';
-import Modal from './Modal.jsx';
+import useModal from './hooks/useModal.js';
+import Modal from './ux/Modal.jsx';
 
 
 const ProductionSites = [

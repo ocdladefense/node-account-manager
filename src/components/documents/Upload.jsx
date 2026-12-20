@@ -3,7 +3,7 @@ import { useOutletContext } from "react-router-dom";
 import { FileUpload, uploadFileToServer } from "../ui/form/FileUpload.jsx";
 import { useToast, NewToast } from "../ui/notifications/ToastService.jsx";
 
-import Button from "../ui/Button.jsx";
+import Button from "../ux/Button.jsx";
 
 const contactId = process.env.SF_CONTACT_ID;
 /**

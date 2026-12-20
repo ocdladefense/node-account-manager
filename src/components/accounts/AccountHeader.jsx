@@ -1,4 +1,4 @@
-import { formatPhoneNumber } from "../ui/Phone";
+import { formatPhoneNumber } from "../ui/formatters/Phone";
 
 export default function AccountHeader({ name, email, website, phoneNumber, fax, address, memberAmount }) {
     let SF_NO_DATA_ENTERED = process.env.SF_NO_DATA_ENTERED || '&nbsp;';

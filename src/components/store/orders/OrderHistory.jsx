@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useOutletContext } from "react-router-dom";
 import { getCookie } from "@ocdla/salesforce/CookieUtils";
 import { getOrderHistory } from './query.js';
-import DateDisplay from "../ui/DateDisplay.jsx";
+import DateDisplay from "../../ui/formatters/DateDisplay.jsx";
 
 // Information about all orders for an Account using a unique Id
 export default function AccountOrders() {

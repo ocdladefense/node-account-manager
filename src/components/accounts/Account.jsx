@@ -5,7 +5,7 @@ import { useOutletContext } from "react-router-dom";
 import { getAccountQuery } from "./query.js";
 import AccountContacts from "./AccountContacts";
 import AccountHeader from "./AccountHeader.jsx";
-import FormatAddress from "../ui/FormatAddress.jsx";
+import FormatAddress from "../ui/formatters/FormatAddress.jsx";
 
 export default function Account() {
 

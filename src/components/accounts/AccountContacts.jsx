@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
-import Button from "../ui/Button.jsx";
+import Button from "../ux/Button.jsx";
 import useModal from '../hooks/useModal.js';
-import Modal from '../ui/Modal.jsx';
+import Modal from '../ux/Modal.jsx';
 import { useToast, NewToast } from "../ui/notifications/ToastService.jsx";
 // Import these in this order to reinforce the correct sequence of steps in the order creation process.
 import SelectContacts from "../workflows/contact/SelectContacts.jsx";

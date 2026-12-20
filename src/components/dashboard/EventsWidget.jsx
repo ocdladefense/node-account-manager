@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import EventCard from '../ui/EventCard';
+import EventCard from '../ui/layout/EventCard';
 
 export function EventsWidget({ registerHandler }) {
 

@@ -23,7 +23,6 @@ export default env => {
         },
         entry: {
             app: path.resolve(__dirname, "./src/client/index.js"),
-            map: path.resolve(__dirname, "./src/client/map.js"),
             test: path.resolve(__dirname, "./src/client/index-test.js"),
             home: path.resolve(__dirname, "./src/client/home.js")
         },
