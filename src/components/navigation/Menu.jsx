@@ -17,7 +17,7 @@ export default function Menu() {
         contacts: /\/account\/contacts$/,
         orders: /\/account\/orders$/,
         invoices: /\/account\/invoices$/,
-        contact: /\/contact\/[0-9A-Za-z]+$/,
+        profile: /\/profile\/[0-9A-Za-z]+$/,
         order: /\/order\/[0-9A-Za-z]+$/,
         invoice: /\/invoice\/[0-9A-Za-z]+$/,
         documents: /\/documents$/,
@@ -56,7 +56,7 @@ export default function Menu() {
 
 
                     <li>
-                        <a href="/profile" className={`p-2 font-semibold  ${currentPath.match(routePatterns.contact) ? active : ''}`}>
+                        <a href="/profile/main" className={`p-2 font-semibold  ${currentPath.match(routePatterns.profile) ? active : ''}`}>
                             <VscAccount />
                             Profile
                         </a>

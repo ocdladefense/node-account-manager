@@ -78,11 +78,11 @@ root.render(
                 </Route>
 
                 <Route path="profile" element={<SObject type="Contact" />}>
-                    <Route path="profile/main" element={<Contact />} />
-                    <Route path="profile/expert" element={<Expert />} />
-                    <Route path="profile/legislative" element={<LegislativeAdvocacy />} />
-                    <Route path="profile/main/edit" element={<ContactForm />} />
-                    <Route path="profile/expert/edit" element={<ContactExpertForm />} />
+                    <Route path="main/edit" element={<ContactForm />} />
+                    <Route path="expert/edit" element={<ContactExpertForm />} />
+                    <Route path="main" element={<Contact />} />
+                    <Route path="expert" element={<Expert />} />
+                    <Route path="legislative" element={<LegislativeAdvocacy />} />
                 </Route>
 
 
