@@ -8,7 +8,7 @@ import Order from "@ocdla/salesforce/SObject/Order.js";
 import OrderSubmissionContext from "./OrderSubmissionContext.js";
 import OrderItem from "@ocdla/salesforce/SObject/OrderItem.js";
 import CreditCard from "./CreditCard.js";
-
+import { saveCustomerProfileId } from "./CustomerProfiles.js";
 import { processCreditCardPayment } from "./charge.js";
 
 
@@ -133,31 +133,7 @@ router.post("/orders", async (req, res) => {
 
 
     if (updateResp.ok && customerProfileId) {
-
-        const storedProfileId =
-            orderInsert.BillToContact?.AuthorizeDotNetCustomerProfileId__c;
-
-        if (!storedProfileId) {
-
-            try {
-                const contactUpdate = await client.update("Contact", {
-                    Id: order.BillToContact.Id,
-                    AuthorizeDotNetCustomerProfileId__c: customerProfileId
-                });
-
-                console.log("Contact update status:", contactUpdate.status);
-                if (!contactUpdate.ok) {
-                    console.log("Contact update error:", await contactUpdate.json());
-                }
-            } catch {
-                console.warn("Unable to save customer profile ID to Contact.");
-            }
-
-        } else if (String(storedProfileId) !== String(customerProfileId)) {
-
-            console.warn("Contact has a different customer profile ID.");
-
-        }
+        await saveCustomerProfileId(client, order, orderInsert, customerProfileId);
     }
 
     console.dir(updateResp, { depth: null });

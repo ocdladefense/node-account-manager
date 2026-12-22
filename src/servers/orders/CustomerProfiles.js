@@ -87,3 +87,31 @@ export async function findCustomerProfileId(contactId) {
 
     throw new Error("Unable to retrieve customer profile.");
 }
+
+
+
+
+export async function saveCustomerProfileId(client, order, orderInsert, customerProfileId) {
+
+    const storedProfileId =
+        orderInsert.BillToContact?.AuthorizeDotNetCustomerProfileId__c;
+
+    if (!storedProfileId) {
+        try {
+            const contactUpdate = await client.update("Contact", {
+                Id: order.BillToContact.Id,
+                AuthorizeDotNetCustomerProfileId__c: customerProfileId
+            });
+
+            console.log("Contact update status:", contactUpdate.status);
+
+            if (!contactUpdate.ok) {
+                console.log("Contact update error:", await contactUpdate.json());
+            }
+        } catch {
+            console.warn("Unable to save customer profile ID to Contact.");
+        }
+    } else if (String(storedProfileId) !== String(customerProfileId)) {
+        console.warn("Contact has a different customer profile ID.");
+    }
+}
