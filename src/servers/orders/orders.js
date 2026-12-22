@@ -38,7 +38,7 @@ router.post("/orders", async (req, res) => {
     let creditCard = req.body.creditCard;
     let url = req.cookies.instance_url;
     let token = req.cookies.access_token;
-    let transId, customerProfileId, paymentProfileId, paymentInfo;
+    let transId, customerProfileId, paymentInfo;
     let card;
 
 
@@ -113,7 +113,7 @@ router.post("/orders", async (req, res) => {
 
 
     if (order.isCreditCard()) {
-        ({ transId, customerProfileId, paymentProfileId, paymentInfo } =
+        ({ transId, customerProfileId, paymentInfo } =
             await processCreditCardPayment(order, card));
     }
 
