@@ -12,10 +12,8 @@ import { saveCustomerProfileId } from "./CustomerProfiles.js";
 import { processCreditCardPayment } from "./charge.js";
 
 
+
 const router = express.Router();
-const FORCE_PAYMENT_ERROR = false;
-
-
 
 
 
