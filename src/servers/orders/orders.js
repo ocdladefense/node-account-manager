@@ -119,17 +119,7 @@ router.post("/orders", async (req, res) => {
 
 
 
-    // Does this happen even if the transaction fails?
-    let orderUpdate = {
-        Id: order.getId(),
-        Activate__c: true
-    };
-
-    if (paymentInfo) {
-        orderUpdate.Payment_Info__c = JSON.stringify(paymentInfo);
-    }
-
-    let updateResp = await client.update("Order", orderUpdate);
+    let updateResp = await orderContext.updateOrder(paymentInfo);
 
 
     if (updateResp.ok && customerProfileId) {

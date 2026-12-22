@@ -69,7 +69,19 @@ export default class OrderSubmissionContext {
 
 
 
+    async updateOrder(paymentInfo) {
 
+        let orderUpdate = {
+            Id: this.order.getId(),
+            Activate__c: true
+        };
+
+        if (paymentInfo) {
+            orderUpdate.Payment_Info__c = JSON.stringify(paymentInfo);
+        }
+
+        return await this.client.update("Order", orderUpdate);
+    }
 
 
 }
