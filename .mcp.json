@@ -1,0 +1,17 @@
+{
+    "mcpServers": {
+        "salesforce-soql": {
+            "type": "stdio",
+            "command": "node",
+            "args": [
+                "--env-file=.env",
+                "src/servers/ai/ocdla.js"
+            ],
+            "tools": [
+                "find_sf_objects",
+                "describe_sf_object",
+                "run_soql_query"
+            ]
+        }
+    }
+}
