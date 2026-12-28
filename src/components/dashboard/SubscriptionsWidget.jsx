@@ -1,6 +1,6 @@
 import { useState, useEffect, Pressable } from 'react';
 import { useOutletContext } from "react-router-dom";
-import { getCookie } from '@ocdla/salesforce/CookieUtils';
+import { getCookie } from '@ocdla/lib-http/CookieUtils.js';
 import { CautionButton } from '../ux/Button';
 import Button from "../ux/Button";
 

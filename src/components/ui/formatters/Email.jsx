@@ -1,4 +1,4 @@
-import { shouldRemove, doubleAsterisk, randomAsterisk, maskAtInterval } from "../../uiFunctions.js"
+import { shouldRemove, doubleAsterisk, randomAsterisk, maskAtInterval } from "../../../utils/string.js"
 
 function maskEmail(email) {
     const parts = email.split("@");

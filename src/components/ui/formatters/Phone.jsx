@@ -1,4 +1,4 @@
-import { unmaskAtIndex } from "../../uiFunctions.js"
+import { unmaskAtIndex } from "../../../utils/string.js"
 
 
 // Function to take a string a 10 digits and format them in the standard '(000) 000-0000' form.

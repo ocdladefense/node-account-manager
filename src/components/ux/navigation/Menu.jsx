@@ -35,7 +35,9 @@ export default function Menu() {
 
             <div className="drawer-side">
                 <label htmlFor="my-drawer-3" aria-label="close sidebar" className="drawer-overlay"></label>
-                <ul className="menu bg-base-200 min-h-full w-full p-4 rounded-lg text-lg">
+                <ul className="menu bg-base-200 min-h-full w-full p-4 rounded-lg text-small">
+
+
 
 
                     {/* Sidebar content here */}
@@ -120,6 +122,81 @@ export default function Menu() {
                     </li>
 
                     */}
+
+
+                    <li><a>Dashboard</a></li>
+
+                    <li>
+                        <details closed>
+                            <summary>People</summary>
+                            <ul>
+                                <li><a>Members</a></li>
+                                <li><a>Experts</a></li>
+                                <li><a>Consortia</a></li>
+                                <li><a>Legislators</a></li>
+                            </ul>
+                        </details>
+                    </li>
+
+                    <li>
+                        <details closed>
+                            <summary>Legislative Advocacy</summary>
+                            <ul>
+                                <li><a>My Legislators</a></li>
+                            </ul>
+                        </details>
+                    </li>
+
+                    <li>
+                        <details closed>
+                            <summary>Reports</summary>
+                            <ul>
+                                <li><a>CLE Reports</a></li>
+                                <li><a>Order History</a></li>
+                                <li><a>Donations</a></li>
+                            </ul>
+                        </details>
+                    </li>
+
+                    <li>
+                        <details closed>
+                            <summary>Events</summary>
+                            <ul>
+                                <li><a>Upcoming</a></li>
+                                <li><a>Registered</a></li>
+                                <li><a>Registration</a></li>
+                            </ul>
+                        </details>
+                    </li>
+                    <li>
+                        <details closed>
+                            <summary>Settings</summary>
+                            <ul>
+                                <li><a>Profile</a></li>
+                                <li><a>Security</a></li>
+                            </ul>
+                        </details>
+                    </li>
+                    <li>
+                        <details closed>
+                            <summary>Resources</summary>
+                            <ul>
+                                <li><a>Bookmarks</a></li>
+                                <li><a>Books Online</a></li>
+                                <li><a>CLFB</a></li>
+                                <li><a>Media Player</a></li>
+                                <li><a>ORS</a></li>
+                                <li><a>OAR</a></li>
+                                <li><a>ORCP</a></li>
+                            </ul>
+                        </details>
+                    </li>
+
+                    <li>
+                        <details closed>
+                            <summary>Alerts</summary>
+                        </details>
+                    </li>
                 </ul>
             </div>
         </>

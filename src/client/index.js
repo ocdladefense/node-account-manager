@@ -5,7 +5,6 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import App from '../components/App.jsx';
-import Sites from '../components/Sites.jsx';
 import Account from '../components/accounts/Account.jsx';
 import Accounts from '../components/accounts/Accounts.jsx';
 import AccountContacts from '../components/accounts/AccountContacts.jsx';
@@ -58,9 +57,6 @@ root.render(
                 <Route index element={<HomePage />} />
 
 
-                <Route path="sites">
-                    <Route index element={<Sites />} />
-                </Route>
 
 
                 <Route path="accounts">

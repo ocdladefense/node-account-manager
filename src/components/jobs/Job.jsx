@@ -5,7 +5,7 @@ import { compareSFId } from "./jobUtils";
 import Button from "../ux/Button.jsx";
 import { BackButton } from "../ux/Button.jsx";
 import DateDisplay from "../ui/formatters/DateDisplay.jsx";
-import { getCookie } from "@ocdla/salesforce/CookieUtils.js";
+import { getCookie } from "@ocdla/lib-http/CookieUtils.js";
 
 export default function Job() {
     const navigate = useNavigate();

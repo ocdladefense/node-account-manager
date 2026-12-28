@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from "react";
-import { getCookie } from '@ocdla/salesforce/CookieUtils';
+import { getCookie } from '@ocdla/lib-http/CookieUtils.js';
 import DropDown from "./DropDown.jsx";
 
 

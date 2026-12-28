@@ -2,7 +2,7 @@ import { SubscriptionsWidget } from './dashboard/SubscriptionsWidget';
 import { EventsWidget } from './dashboard/EventsWidget';
 import { StatusWidget } from './dashboard/StatusWidget';
 import useModal from './hooks/useModal';
-import { getCookie } from '@ocdla/salesforce/CookieUtils';
+import { getCookie } from '@ocdla/lib-http/CookieUtils.js';
 import { useNavigate } from "react-router-dom";
 import { useToast, NewToast } from "./ui/notifications/ToastService";
 import { useState, useEffect } from "react";

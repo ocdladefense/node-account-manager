@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useOutletContext } from "react-router-dom";
-import { getCookie } from '@ocdla/salesforce/CookieUtils';
+import { getCookie } from '@ocdla/lib-http/CookieUtils.js';
 
 const membershipBadges = {
     'L': { name: 'Lifetime', badge: '../../images/badges/LifetimeBadge.svg' },

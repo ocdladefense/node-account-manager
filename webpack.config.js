@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 import HtmlWebpackPlugin from "html-webpack-plugin";
 import CopyPlugin from "copy-webpack-plugin";
 import InterpolateHtmlPlugin from "interpolate-html-plugin";
+import TerserPlugin from 'terser-webpack-plugin';
 import 'dotenv/config';
 
 
@@ -16,6 +17,8 @@ const __dirname = path.dirname(__filename);
 export default env => {
     console.log("Hello World!", env);
 
+
+
     return {
         dotenv: {
             //prefix: ["GOOGLE_", "SF_"]
@@ -27,10 +30,21 @@ export default env => {
             home: path.resolve(__dirname, "./src/client/home.js")
         },
         optimization: {
+            minimize: true,
+            minimizer: [
+                new TerserPlugin({
+                    terserOptions: {
+                        compress: {
+                            drop_console: true,
+                        },
+                    },
+                }),
+            ],
             splitChunks: {
                 chunks: 'all',
-            },
+            }
         },
+
         cache: {
             type: 'filesystem',
             buildDependencies: {

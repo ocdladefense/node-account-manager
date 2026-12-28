@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
-import { getCookie } from "@ocdla/salesforce/CookieUtils";
+import { getCookie } from "@ocdla/lib-http/CookieUtils.js";
 import { useOutletContext } from "react-router-dom";
 import { getAccountQuery } from "./query.js";
 import AccountContacts from "./AccountContacts";

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useOutletContext } from "react-router-dom";
-import { getCookie } from "@ocdla/salesforce/CookieUtils";
+import { getCookie } from "@ocdla/lib-http/CookieUtils.js";
 import { getInvoiceHistory } from "./query";
 import DateDisplay from "../../ui/formatters/DateDisplay";
 

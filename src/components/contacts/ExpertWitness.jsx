@@ -11,7 +11,7 @@ import DateDisplay from "../ui/formatters/DateDisplay.jsx";
 import Button, { ButtonSmall } from "../ux/Button.jsx";
 import Actions from "../ux/Actions.jsx";
 import Section from "../ui/layout/Section.jsx";
-import { getCookie } from "@ocdla/salesforce/CookieUtils.js";
+import { getCookie } from "@ocdla/lib-http/CookieUtils.js";
 
 
 

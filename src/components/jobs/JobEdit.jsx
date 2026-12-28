@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { getJobsQuery } from "./JobsQuery";
 import { compareSFId } from "./jobUtils";
 import JobForm from "./JobForm";
-import { getCookie } from "@ocdla/salesforce/CookieUtils.js";
+import { getCookie } from "@ocdla/lib-http/CookieUtils.js";
 
 export default function JobEdit() {
     const navigate = useNavigate();
