@@ -44,7 +44,7 @@ export default function Menu() {
                     <li className="mt-10 md:mt-0">
                         <a href="/" className={`p-2 font-semibold  ${currentPath == '/' ? active : ""}`}>
                             <IoHomeOutline className='' />
-                            Home
+                            Dashboard
                         </a>
                     </li>
 
@@ -124,7 +124,7 @@ export default function Menu() {
                     */}
 
 
-                    <li><a>Dashboard</a></li>
+
 
                     <li>
                         <details closed>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Profile details</title>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="min-h-screen bg-base-200 text-base-content">
+    <main class="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-16">
+        <div class="mb-8">
+            <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-primary">Your account</p>
+            <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Profile details</h1>
+            <p class="mt-3 text-base-content/70">Your personal and mailing information, all in one place.</p>
+        </div>
+
+        <form class="card border border-base-300 bg-base-100 shadow-xl">
+            <div class="card-body gap-8 p-6 sm:p-10">
+                <section aria-labelledby="personal-heading">
+                    <div class="mb-5">
+                        <h2 id="personal-heading" class="text-lg font-semibold">Personal information</h2>
+                        <p class="mt-1 text-sm text-base-content/60">Tell us a little about yourself.</p>
+                    </div>
+                    <div class="grid gap-x-5 gap-y-3 sm:grid-cols-2">
+                        <fieldset class="fieldset">
+                            <label class="fieldset-legend" for="first-name">First name</label>
+                            <input class="input w-full" id="first-name" name="firstName" type="text" autocomplete="given-name" />
+                        </fieldset>
+                        <fieldset class="fieldset">
+                            <label class="fieldset-legend" for="last-name">Last name</label>
+                            <input class="input w-full" id="last-name" name="lastName" type="text" autocomplete="family-name" />
+                        </fieldset>
+                        <fieldset class="fieldset">
+                            <label class="fieldset-legend" for="email">Email</label>
+                            <input class="input w-full" id="email" name="email" type="email" autocomplete="email" />
+                        </fieldset>
+                        <fieldset class="fieldset">
+                            <label class="fieldset-legend" for="date-of-birth">Date of birth</label>
+                            <input class="input w-full" id="date-of-birth" name="dateOfBirth" type="date" autocomplete="bday" />
+                        </fieldset>
+                    </div>
+                </section>
+
+                <div class="divider my-0"></div>
+
+                <section aria-labelledby="address-heading">
+                    <div class="mb-5">
+                        <h2 id="address-heading" class="text-lg font-semibold">Mailing address</h2>
+                        <p class="mt-1 text-sm text-base-content/60">Where can we reach you by mail?</p>
+                    </div>
+                    <div class="grid gap-x-5 gap-y-3 sm:grid-cols-2">
+                        <fieldset class="fieldset sm:col-span-2">
+                            <label class="fieldset-legend" for="address-line-1">Street address</label>
+                            <input class="input w-full" id="address-line-1" name="addressLine1" type="text" autocomplete="address-line1" />
+                        </fieldset>
+                        <fieldset class="fieldset sm:col-span-2">
+                            <label class="fieldset-legend" for="address-line-2">Apartment, suite, etc. <span class="font-normal text-base-content/60">(optional)</span></label>
+                            <input class="input w-full" id="address-line-2" name="addressLine2" type="text" autocomplete="address-line2" />
+                        </fieldset>
+                        <fieldset class="fieldset">
+                            <label class="fieldset-legend" for="city">City</label>
+                            <input class="input w-full" id="city" name="city" type="text" autocomplete="address-level2" />
+                        </fieldset>
+                        <fieldset class="fieldset">
+                            <label class="fieldset-legend" for="state">State / province</label>
+                            <input class="input w-full" id="state" name="state" type="text" autocomplete="address-level1" />
+                        </fieldset>
+                        <fieldset class="fieldset">
+                            <label class="fieldset-legend" for="postal-code">ZIP / postal code</label>
+                            <input class="input w-full" id="postal-code" name="postalCode" type="text" autocomplete="postal-code" />
+                        </fieldset>
+                        <fieldset class="fieldset">
+                            <label class="fieldset-legend" for="country">Country</label>
+                            <input class="input w-full" id="country" name="country" type="text" autocomplete="country-name" />
+                        </fieldset>
+                    </div>
+                </section>
+
+                <div class="flex flex-col gap-3 border-t border-base-300 pt-6 sm:flex-row sm:items-center sm:justify-between">
+                    <p class="text-sm text-base-content/60">Preview only. Saving is not connected.</p>
+                    <button class="btn btn-primary" type="button" disabled>Save profile</button>
+                </div>
+            </div>
+        </form>
+    </main>
+</body>
+</html>
