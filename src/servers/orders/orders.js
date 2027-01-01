@@ -8,8 +8,8 @@ import Order from "@ocdla/salesforce/SObject/Order.js";
 import OrderSubmissionContext from "./OrderSubmissionContext.js";
 import OrderItem from "@ocdla/salesforce/SObject/OrderItem.js";
 import CreditCard from "./CreditCard.js";
-import { saveCustomerProfileId } from "./CustomerProfiles.js";
-import { processCreditCardPayment } from "./charge.js";
+import { getCustomerProfile } from "./CustomerProfiles.js";
+import { chargeCreditCard } from "./charge.js";
 
 
 
@@ -36,8 +36,9 @@ router.post("/orders", async (req, res) => {
     let creditCard = req.body.creditCard;
     let url = req.cookies.instance_url;
     let token = req.cookies.access_token;
-    let transId, customerProfileId, paymentInfo;
+    let tx, customerProfileId, paymentProfileId;
     let card;
+
 
 
     let client = new SalesforceRestApi(url, token);
@@ -74,7 +75,7 @@ router.post("/orders", async (req, res) => {
 
 
 
-    let q = `SELECT OrderNumber, BillToContactId, BillToContact.FirstName, BillToContact.LastName, BillToContact.Email, BillToContact.AuthorizeDotNetCustomerProfileId__c, TotalAmount, Id FROM Order WHERE Id='@{refSObject1.id}'`;
+    let q = `SELECT OrderNumber, BillToContact.Id, BillToContactId, BillToContact.FirstName, BillToContact.LastName, BillToContact.Email, BillToContact.AuthorizeDotNetCustomerProfileId__c, TotalAmount, Id FROM Order WHERE Id='@{refSObject1.id}'`;
     // Composite request.  Use addSubrequest().
     let main = new CompositeRequest();
 
@@ -103,26 +104,57 @@ router.post("/orders", async (req, res) => {
     console.log("COMPOSITE RESPONSE");
     console.dir(respBody, { depth: null });
 
-    let { body: { records: [orderInsert] } } = await resp.getResponse("refQuery1");
+    let { body: { records: [orderQuery] } } = await resp.getResponse("refQuery1");
 
 
-    order.refresh(orderInsert);
+    order.refresh(orderQuery);
     console.dir(order, { depth: null });
 
 
     if (order.isCreditCard()) {
-        ({ transId, customerProfileId, paymentInfo } =
-            await processCreditCardPayment(order, card));
+
+        const existingCustomerProfile = await getCustomerProfile(order.BillToContact.Id);
+
+        const existingCustomerProfileId = existingCustomerProfile.profile.customerProfileId;
+
+
+        ({ tx, customerProfileId, paymentProfileId } = await chargeCreditCard(order, card, existingCustomerProfileId));
+
+
+        // Save the customer profile ID and payment profile ID if they don't already exist
+        // const saveCard = true; // Temporary for sandbox testing
+
+        // if (saveCard && existingCustomerProfileId && !parsed.paymentProfileId) {
+        //     try {
+        //         parsed.paymentProfileId = await savePaymentProfile(existingCustomerProfileId, parsed.tx.TransactionResponseId);
+        //     } catch {
+        //         console.warn("Payment approved, but profile could not be saved.");
+        //     }
+        // }
+
+        // return parsed;
     }
 
 
+    let orderUpdate = {
+        Id: order.getId(),
+        Activate__c: true,
+        Payment_Info__c: JSON.stringify(tx),
+        Posting_Entity__c: order.isCreditCard() ? "Receipt" : "Invoice",
+    };
 
-    let updateResp = await orderContext.updateOrder(paymentInfo);
+    let updateResp = await client.update("Order", orderUpdate);
 
-
-    if (updateResp.ok && customerProfileId) {
-        await saveCustomerProfileId(client, order, orderInsert, customerProfileId);
+    if (updateResp.ok) {
+        order.refresh(orderUpdate);
     }
+
+
+    if (customerProfileId && !order.BillToContact.AuthorizeDotNetCustomerProfileId__c) {
+        await orderContext.saveCustomerProfileId(order.BillToContact.Id, customerProfileId);
+    }
+
+
 
     console.dir(updateResp, { depth: null });
 

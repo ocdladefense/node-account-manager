@@ -69,18 +69,24 @@ export default class OrderSubmissionContext {
 
 
 
-    async updateOrder(paymentInfo) {
+    async saveCustomerProfileId(contactId, customerProfileId) {
 
-        let orderUpdate = {
-            Id: this.order.getId(),
-            Activate__c: true
-        };
 
-        if (paymentInfo) {
-            orderUpdate.Payment_Info__c = JSON.stringify(paymentInfo);
+        try {
+            const contactUpdate = await this.client.update("Contact", {
+                Id: contactId,
+                AuthorizeDotNetCustomerProfileId__c: customerProfileId
+            });
+
+            console.log("Contact update status:", contactUpdate.status);
+
+            if (!contactUpdate.ok) {
+                console.log("Contact update error:", await contactUpdate.json());
+            }
+        } catch {
+            console.warn("Unable to save customer profile ID to Contact.");
         }
 
-        return await this.client.update("Order", orderUpdate);
     }
 
 

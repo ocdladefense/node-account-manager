@@ -1,6 +1,6 @@
 import AuthorizeNet from 'authorizenet';
 import Order from "@ocdla/salesforce/SObject/Order.js";
-import { findCustomerProfileId, savePaymentProfile } from "./CustomerProfiles.js";
+
 
 
 const { APIContracts, APIControllers } = AuthorizeNet;
@@ -11,7 +11,7 @@ const AUTHORIZE_NET_TRANSACTION_KEY = process.env.AUTHORIZE_NET_TRANSACTION_KEY;
 
 
 
-export default function chargeCreditCard(order, card, createProfile = true) {
+export default function chargeCreditCard(order, card, customerProfileId) {
     var credentials = new APIContracts.MerchantAuthenticationType();
     credentials.setName(AUTHORIZE_NET_API_LOGIN_ID);
     credentials.setTransactionKey(AUTHORIZE_NET_TRANSACTION_KEY);
@@ -77,7 +77,7 @@ export default function chargeCreditCard(order, card, createProfile = true) {
     body.setOrder(orderDetails);
     body.setCustomer(customerProfile);
 
-    if (createProfile) {
+    if (!customerProfileId) {
         const customerProfileConfig = new APIContracts.CustomerProfilePaymentType();
         customerProfileConfig.setCreateProfile(true);
         body.setProfile(customerProfileConfig);
@@ -107,7 +107,7 @@ export default function chargeCreditCard(order, card, createProfile = true) {
 
                 console.log(JSON.stringify(response, null, 2));
 
-                resolve(response);
+                resolve(parseTransactionResponse(response));
             }
 
             else {
@@ -122,7 +122,7 @@ export default function chargeCreditCard(order, card, createProfile = true) {
 
 
 
-export function parseTransactionResponse(response, order, existingCustomerProfileId) {
+export function parseTransactionResponse(response) {
 
     const txResp = response.getTransactionResponse();
     const profileResp = response.getProfileResponse();
@@ -132,8 +132,7 @@ export function parseTransactionResponse(response, order, existingCustomerProfil
     }
 
     const transId = txResp.getTransId();
-    const customerProfileId = existingCustomerProfileId
-        ?? profileResp?.getCustomerProfileId();
+    const customerProfileId = profileResp?.getCustomerProfileId();
 
     const paymentProfileId = profileResp
         ?.getCustomerPaymentProfileIdList()
@@ -141,49 +140,15 @@ export function parseTransactionResponse(response, order, existingCustomerProfil
 
     const txMessage = txResp.messages?.message?.[0];
 
-    const paymentInfo = {
+    const tx = {
         TransactionResponseCode: txResp.getResponseCode(),
         TransactionResponseAuthorizationCode: txResp.getAuthCode(),
         TransactionResponseId: transId,
         TransactionResponseMessageCode: txMessage?.code,
         TransactionResponseDescription: txMessage?.description,
-        AuthorizeDotNetCustomerProfileId__c: customerProfileId,
-        OrderNumber: order.OrderNumber,
-        OrderSummary: "",
-        ApiEndpointName: "ApiEndpointSandbox"
     };
 
-    return { transId, customerProfileId, paymentProfileId, paymentInfo };
+    return { tx, customerProfileId, paymentProfileId };
 }
 
 
-export async function processCreditCardPayment(order, card) {
-
-    const existingCustomerProfileId =
-        await findCustomerProfileId(order.BillToContact.Id);
-
-    const createProfile = !existingCustomerProfileId;
-
-    const response = await chargeCreditCard(order, card, createProfile);
-
-    const payment = parseTransactionResponse(
-        response,
-        order,
-        existingCustomerProfileId
-    );
-
-    const saveCard = true; // Temporary for sandbox testing
-
-    if (saveCard && existingCustomerProfileId && !payment.paymentProfileId) {
-        try {
-            payment.paymentProfileId = await savePaymentProfile(
-                existingCustomerProfileId,
-                payment.transId
-            );
-        } catch {
-            console.warn("Payment approved, but profile could not be saved.");
-        }
-    }
-
-    return payment;
-}
