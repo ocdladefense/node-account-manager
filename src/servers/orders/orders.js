@@ -9,7 +9,7 @@ import OrderSubmissionContext from "./OrderSubmissionContext.js";
 import OrderItem from "@ocdla/salesforce/SObject/OrderItem.js";
 import CreditCard from "./CreditCard.js";
 import { getCustomerProfile } from "./CustomerProfiles.js";
-import { chargeCreditCard } from "./charge.js";
+import chargeCreditCard from "./charge.js";
 
 
 
@@ -140,7 +140,7 @@ router.post("/orders", async (req, res) => {
         Id: order.getId(),
         Activate__c: true,
         Payment_Info__c: JSON.stringify(tx),
-        Posting_Entity__c: order.isCreditCard() ? "Receipt" : "Invoice",
+        PostingEntity__c: order.isCreditCard() ? "Receipt" : "Invoice",
     };
 
     let updateResp = await client.update("Order", orderUpdate);
@@ -159,7 +159,7 @@ router.post("/orders", async (req, res) => {
     console.dir(updateResp, { depth: null });
 
 
-    res.json({ ...order, transactionId: transId });
+    res.json({ ...order, transactionId: tx?.TransactionResponseId });
 });
 
 
